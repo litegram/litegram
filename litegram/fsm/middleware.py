@@ -26,9 +26,11 @@ class FSMContextMiddleware(BaseMiddleware):
         storage: BaseStorage,
         events_isolation: BaseEventIsolation,
         strategy: FSMStrategy = FSMStrategy.USER_IN_CHAT,
+        key_on_sender_chat: bool = False,
     ) -> None:
         self.storage = storage
         self.strategy = strategy
+        self.key_on_sender_chat = key_on_sender_chat
         self.events_isolation = events_isolation
 
     async def __call__(
@@ -55,12 +57,21 @@ class FSMContextMiddleware(BaseMiddleware):
         destiny: str = DEFAULT_DESTINY,
     ) -> FSMContext | None:
         event_context: EventContext = cast("EventContext", data.get(EVENT_CONTEXT_KEY))
+        user_id = event_context.user_id
+        if (
+            self.key_on_sender_chat
+            and event_context.sender_chat
+            and event_context.chat
+            and event_context.chat.type != "channel"
+        ):
+            user_id = event_context.sender_chat.id
         return self.resolve_context(
             bot=bot,
             chat_id=event_context.chat_id,
-            user_id=event_context.user_id,
+            user_id=user_id,
             thread_id=event_context.thread_id,
             business_connection_id=event_context.business_connection_id,
+            is_guest=event_context.is_guest,
             destiny=destiny,
         )
 
@@ -72,6 +83,7 @@ class FSMContextMiddleware(BaseMiddleware):
         thread_id: int | None = None,
         business_connection_id: str | None = None,
         destiny: str = DEFAULT_DESTINY,
+        is_guest: bool = False,
     ) -> FSMContext | None:
         if chat_id is None:
             chat_id = user_id
@@ -95,6 +107,7 @@ class FSMContextMiddleware(BaseMiddleware):
                 user_id=user_id,
                 thread_id=thread_id,
                 business_connection_id=business_connection_id,
+                is_guest=is_guest,
                 destiny=destiny,
             )
         return None
@@ -107,6 +120,7 @@ class FSMContextMiddleware(BaseMiddleware):
         thread_id: int | None = None,
         business_connection_id: str | None = None,
         destiny: str = DEFAULT_DESTINY,
+        is_guest: bool = False,
     ) -> FSMContext:
         return FSMContext(
             storage=self.storage,
@@ -116,6 +130,7 @@ class FSMContextMiddleware(BaseMiddleware):
                 bot_id=bot.id,
                 thread_id=thread_id,
                 business_connection_id=business_connection_id,
+                is_guest=is_guest,
                 destiny=destiny,
             ),
         )

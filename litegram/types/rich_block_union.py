@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from typing import TypeAlias
+from typing import Annotated
+
+from pydantic import Field
 
 from .rich_block_anchor import RichBlockAnchor
 from .rich_block_animation import RichBlockAnimation
@@ -27,7 +29,7 @@ from .rich_block_thinking import RichBlockThinking
 from .rich_block_video import RichBlockVideo
 from .rich_block_voice_note import RichBlockVoiceNote
 
-type RichBlockUnion = (
+type RichBlockUnion = Annotated[
     RichBlockAnchor
     | RichBlockAnimation
     | RichBlockAudio
@@ -51,5 +53,6 @@ type RichBlockUnion = (
     | RichBlockTable
     | RichBlockThinking
     | RichBlockVideo
-    | RichBlockVoiceNote
-)
+    | RichBlockVoiceNote,
+    Field(discriminator="type"),
+]

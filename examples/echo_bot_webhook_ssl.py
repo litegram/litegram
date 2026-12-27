@@ -5,22 +5,19 @@ This example shows how to use webhook with SSL certificate.
 from __future__ import annotations
 
 import logging
-import ssl
 import sys
 from os import getenv
-from typing import Any
 
 import uvicorn
-from litestar import Litestar, Request, post
-from litestar.di import Provide
+from litestar import Litestar
 
 from litegram import Bot, Dispatcher, Router
 from litegram.client.default import DefaultBotProperties
 from litegram.enums import ParseMode
 from litegram.filters import CommandStart
-from litegram.types import FSInputFile, Message, Update
+from litegram.types import FSInputFile, Message
 from litegram.utils.markdown import hbold
-from litegram.webhook.litestar_server import webhook_handler
+from litegram.webhook.litestar_server import SimpleRequestHandler, setup_application
 
 # Bot token can be obtained via https://t.me/BotFather
 TOKEN = getenv("BOT_TOKEN")
@@ -105,23 +102,11 @@ def main() -> None:
     bot = Bot(token=TOKEN, default=DefaultBotProperties(parse_mode=ParseMode.HTML))
 
     # And finally start webserver
-    app = Litestar(
-        route_handlers=[post(WEBHOOK_PATH)(webhook_handler)],
-        dependencies={
-            "bot": Provide(lambda: bot),
-            "dispatcher": Provide(lambda: dp),
-            "secret_token": Provide(lambda: WEBHOOK_SECRET),
-        },
-        on_startup=[lambda: dp.emit_startup(bot=bot)],
-        on_shutdown=[lambda: dp.emit_shutdown(bot=bot), bot.session.close],
-    )
-
-    # Generate SSL context
-    context = ssl.SSLContext(ssl.PROTOCOL_TLSv1_2)
-    context.load_cert_chain(WEBHOOK_SSL_CERT, WEBHOOK_SSL_PRIV)
-
-    # And finally start webserver
-    uvicorn.run(app, host=WEB_SERVER_HOST, port=WEB_SERVER_PORT, ssl_context=context)
+    app = Litestar()
+    setup_application(app, dp, bot=bot)
+    handler = SimpleRequestHandler(dp, bot, secret_token=WEBHOOK_SECRET)
+    handler.register(app, WEBHOOK_PATH)
+    uvicorn.run(app, host=WEB_SERVER_HOST, port=WEB_SERVER_PORT, ssl_certfile=WEBHOOK_SSL_CERT, ssl_keyfile=WEBHOOK_SSL_PRIV)
 
 
 if __name__ == "__main__":

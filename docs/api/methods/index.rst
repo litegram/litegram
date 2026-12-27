@@ -179,6 +179,7 @@ Available methods
     set_my_description
     set_my_name
     set_my_profile_photo
+    set_my_settings
     set_my_short_description
     set_passport_data_errors
     set_sticker_emoji_list

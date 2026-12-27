@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import asyncio
 import time
 from typing import Any
-from unittest.mock import AsyncMock, patch
 
 import pytest
 from litestar import Litestar, Request, post
@@ -15,7 +13,8 @@ from litestar.testing import TestClient
 
 from litegram import Bot, Dispatcher, F
 from litegram.methods import GetMe
-from litegram.types import Message, Update, User
+from litegram.test import bot_profile
+from litegram.types import Message, Update  # noqa: TC001 — Litestar resolves annotations at runtime
 from litegram.webhook.litestar_server import (
     SimpleRequestHandler,
     TokenBasedRequestHandler,
@@ -159,11 +158,11 @@ class TestTokenBasedRequestHandler:
         handler = TokenBasedRequestHandler(dispatcher=dispatcher)
 
         bot1 = handler.bots["42:TEST"] = MockedBot(token="42:TEST")
-        bot1.add_result_for(GetMe, ok=True, result=User(id=42, is_bot=True, first_name="Test"))
+        bot1.add_result_for(GetMe, ok=True, result=bot_profile(id=42, first_name="Test"))
         assert await bot1.get_me()
         assert not bot1.session.closed
         bot2 = handler.bots["1337:TEST"] = MockedBot(token="1337:TEST")
-        bot2.add_result_for(GetMe, ok=True, result=User(id=1337, is_bot=True, first_name="Test"))
+        bot2.add_result_for(GetMe, ok=True, result=bot_profile(id=1337, first_name="Test"))
         assert await bot2.get_me()
         assert not bot2.session.closed
 
@@ -217,3 +216,39 @@ class TestTokenBasedRequestHandler:
 
         bot = await handler.resolve_bot(request=FakeRequest(bot_token="999:EVIL"))
         assert bot.id == 999
+
+
+def test_registered_lifecycle_and_background_reply():
+    from litegram.test import BotTestEnvironment
+    from litegram.webhook.litestar_server import setup_application
+    from litegram.webhook.security import IPFilter
+
+    env = BotTestEnvironment()
+    dp = env.dispatcher
+    lifecycle = []
+
+    @dp.startup()
+    async def startup(bot):
+        lifecycle.append(("startup", bot))
+
+    @dp.shutdown()
+    async def shutdown(bot):
+        lifecycle.append(("shutdown", bot))
+
+    @dp.message()
+    async def echo(message):
+        return message.answer(message.text)
+
+    app = Litestar()
+    setup_application(app, dp, bot=env.bot)
+    handler = SimpleRequestHandler(dp, env.bot, secret_token="secret")
+    handler.register(app, "/telegram")
+    handler.register(app, "/restricted", ip_filter=IPFilter.default())
+    payload = {"update_id": 1, "message": {"message_id": 1, "date": 42, "chat": {"type": "private", "id": 13}, "text": "reply"}}
+    with TestClient(app=app) as client:
+        assert client.post("/telegram", json=payload).status_code == 401
+        headers = {"X-Telegram-Bot-Api-Secret-Token": "secret"}
+        assert client.post("/restricted", json=payload, headers=headers).status_code == 403
+        assert client.post("/telegram", json=payload, headers=headers).status_code == 200
+        assert env.messages(13)[-1].text == "reply"
+    assert lifecycle == [("startup", env.bot), ("shutdown", env.bot)]

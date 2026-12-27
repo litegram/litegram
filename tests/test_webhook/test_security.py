@@ -33,7 +33,8 @@ class TestSecurity:
     def test_default(self):
         ip_filter = IPFilter.default()
         assert isinstance(ip_filter, IPFilter)
-        assert len(ip_filter._allowed_ips) == 5116
+        assert len(ip_filter._networks) == 2
+        assert not ip_filter._allowed_ips
         assert "91.108.4.50" in ip_filter
         assert "149.154.160.20" in ip_filter
         assert "91.108.6.79" in ip_filter
@@ -55,4 +56,13 @@ class TestSecurity:
                 ip_filter.allow_ip(ip)
         else:
             ip_filter.allow_ip(ip)
-            assert ip_filter._allowed_ips == ip_range
+            assert all(ip_filter.check(address) for address in ip_range)
+
+    def test_large_network_and_host_boundaries(self):
+        allowed = IPFilter(["10.0.0.0/8", "192.0.2.0/31", "192.0.2.5/32"])
+        assert "10.0.0.0" not in allowed
+        assert "10.255.255.255" not in allowed
+        assert "10.255.255.254" in allowed
+        assert "192.0.2.0" in allowed
+        assert "192.0.2.1" in allowed
+        assert "192.0.2.5" in allowed

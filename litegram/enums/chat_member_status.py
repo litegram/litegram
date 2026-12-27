@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class ChatMemberStatus(str, Enum):
+class ChatMemberStatus(StrEnum):
     """
     This object represents chat member status.
 

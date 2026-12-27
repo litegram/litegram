@@ -9,10 +9,12 @@ from .base import TelegramObject
 
 if TYPE_CHECKING:
     from ..methods import (
+        AnswerChatJoinRequestQuery,
         ApproveChatJoinRequest,
         DeclineChatJoinRequest,
         SendAnimation,
         SendAudio,
+        SendChatJoinRequestWebApp,
         SendContact,
         SendDice,
         SendDocument,
@@ -2912,3 +2914,19 @@ class ChatJoinRequest(TelegramObject):
             reply_to_message_id=reply_to_message_id,
             **kwargs,
         ).as_(self._bot)
+
+    def answer_query(self, result: str, **kwargs: Any) -> AnswerChatJoinRequestQuery:
+        from ..methods import AnswerChatJoinRequestQuery
+
+        if self.query_id is None:
+            raise ValueError("This join request has no query_id")
+        return AnswerChatJoinRequestQuery(chat_join_request_query_id=self.query_id, result=result, **kwargs).as_(self._bot)
+
+    def send_webapp(self, web_app_url: str, **kwargs: Any) -> SendChatJoinRequestWebApp:
+        from ..methods import SendChatJoinRequestWebApp
+
+        if self.query_id is None:
+            raise ValueError("This join request has no query_id")
+        return SendChatJoinRequestWebApp(chat_join_request_query_id=self.query_id, web_app_url=web_app_url, **kwargs).as_(
+            self._bot
+        )

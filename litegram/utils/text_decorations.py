@@ -3,9 +3,11 @@ from __future__ import annotations
 import html
 import re
 from abc import ABC, abstractmethod
+from datetime import datetime
 from typing import TYPE_CHECKING, cast
 
 from litegram.enums import MessageEntityType
+from litegram.utils.link import create_tg_link
 
 if TYPE_CHECKING:
     from collections.abc import Generator
@@ -49,6 +51,8 @@ class TextDecoration(ABC):
             MessageEntityType.HASHTAG,
             MessageEntityType.CASHTAG,
             MessageEntityType.EMAIL,
+            MessageEntityType.TON_ADDRESS,
+            MessageEntityType.BANK_CARD_NUMBER,
         }:
             # These entities should not be changed
             return text
@@ -63,6 +67,8 @@ class TextDecoration(ABC):
             MessageEntityType.EXPANDABLE_BLOCKQUOTE,
         }:
             return cast("str", getattr(self, entity.type)(value=text))
+        if entity.type == MessageEntityType.DATE_TIME and entity.unix_time is not None:
+            return self.date_time(text, entity.unix_time, entity.date_time_format)
         if entity.type == MessageEntityType.PRE:
             return self.pre_language(value=text, language=entity.language) if entity.language else self.pre(value=text)
         if entity.type == MessageEntityType.TEXT_MENTION:
@@ -174,8 +180,16 @@ class TextDecoration(ABC):
     def expandable_blockquote(self, value: str) -> str:
         pass
 
+    def date_time(self, value: str, unix_time: int | datetime, date_time_format: str | None = None) -> str:
+        return value
+
 
 class HtmlDecoration(TextDecoration):
+    def date_time(self, value: str, unix_time: int | datetime, date_time_format: str | None = None) -> str:
+        timestamp = int(unix_time.timestamp()) if isinstance(unix_time, datetime) else int(unix_time)
+        fmt = f' format="{html.escape(date_time_format)}"' if date_time_format else ""
+        return f'<tg-time unix="{timestamp}"{fmt}>{value}</tg-time>'
+
     BOLD_TAG = "b"
     ITALIC_TAG = "i"
     UNDERLINE_TAG = "u"
@@ -230,6 +244,11 @@ class HtmlDecoration(TextDecoration):
 
 
 class MarkdownDecoration(TextDecoration):
+    def date_time(self, value: str, unix_time: int | datetime, date_time_format: str | None = None) -> str:
+        timestamp = int(unix_time.timestamp()) if isinstance(unix_time, datetime) else int(unix_time)
+        params = {"format": date_time_format} if date_time_format else {}
+        return "!" + self.link(value, create_tg_link("time", unix=timestamp, **params))
+
     MARKDOWN_QUOTE_PATTERN: Pattern[str] = re.compile(r"([_*\[\]()~`>#+\-=|{}.!\\])")
 
     def link(self, value: str, link: str) -> str:

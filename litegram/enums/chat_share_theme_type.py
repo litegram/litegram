@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class ChatShareThemeType(str, Enum):
+class ChatShareThemeType(StrEnum):
     """
     This object represents the type of a chatsharetheme object.
 

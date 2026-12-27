@@ -103,7 +103,8 @@ class TestObserverMarker:
 
     def test_enter(self):
         marker = ObserverMarker("test")
-        decorator = marker.enter(F.test)
+        with pytest.warns(DeprecationWarning, match="entry filters"):
+            decorator = marker.enter(F.test)
         assert isinstance(decorator, ObserverDecorator)
         assert decorator.name == "test"
         assert len(decorator.filters) == 1
@@ -546,7 +547,7 @@ class TestScene:
             def parent_handler(self, *args, **kwargs):
                 pass
 
-            @on.message.enter(F.text)
+            @on.message.enter()
             def parent_action(self, *args, **kwargs):
                 pass
 
@@ -654,7 +655,7 @@ class TestScene:
     @pytest.mark.anyio
     async def test_scene_as_handler_enter(self):
         class MyScene(Scene):
-            @on.message.enter(F.text)
+            @on.message.enter()
             def test_handler(self, *args, **kwargs):
                 pass
 

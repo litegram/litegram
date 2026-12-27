@@ -9,6 +9,8 @@ from asyncio import CancelledError, Event, Future, Lock
 from contextlib import suppress
 from typing import TYPE_CHECKING, Any
 
+from pydantic import ValidationError
+
 from litegram import loggers
 from litegram.exceptions import TelegramAPIError
 from litegram.fsm.middleware import FSMContextMiddleware
@@ -16,7 +18,7 @@ from litegram.fsm.storage.base import BaseEventIsolation, BaseStorage
 from litegram.fsm.storage.memory import DisabledEventIsolation, MemoryStorage
 from litegram.fsm.strategy import FSMStrategy
 from litegram.methods import GetUpdates, TelegramMethod
-from litegram.types import Update, User
+from litegram.types import ErrorEvent, Update
 from litegram.types.base import UNSET, UNSET_TYPE
 from litegram.types.update import UpdateTypeLookupError
 from litegram.utils.backoff import Backoff, BackoffConfig
@@ -46,6 +48,7 @@ class Dispatcher(Router):
         *,  # * - Preventing to pass instance of Bot to the FSM storage
         storage: BaseStorage | None = None,
         fsm_strategy: FSMStrategy = FSMStrategy.USER_IN_CHAT,
+        fsm_key_on_sender_chat: bool = False,
         events_isolation: BaseEventIsolation | None = None,
         disable_fsm: bool = False,
         name: str | None = None,
@@ -56,6 +59,7 @@ class Dispatcher(Router):
 
         :param storage: Storage for FSM
         :param fsm_strategy: FSM strategy
+        :param fsm_key_on_sender_chat: Use the sender chat ID for messages sent on behalf of a chat.
         :param events_isolation: Events isolation
         :param disable_fsm: Disable FSM, note that if you disable FSM
             then you should not use storage and events isolation
@@ -89,6 +93,7 @@ class Dispatcher(Router):
         self.fsm = FSMContextMiddleware(
             storage=storage or MemoryStorage(),
             strategy=fsm_strategy,
+            key_on_sender_chat=fsm_key_on_sender_chat,
             events_isolation=events_isolation or DisabledEventIsolation(),
         )
         if not disable_fsm:
@@ -163,7 +168,7 @@ class Dispatcher(Router):
 
         try:
             response = await self.update.wrap_outer_middleware(
-                self.update.trigger,
+                self._dispatch_update,
                 update,
                 {
                     **self.workflow_data,
@@ -184,6 +189,32 @@ class Dispatcher(Router):
                 bot.id,
             )
 
+    async def _dispatch_update(self, update: Update, **data: Any) -> Any:
+        # The update observer bypasses Router.propagate_event.
+        passed, context = await self.update.check_root_filters(update, **data)
+        if not passed:
+            return UNHANDLED
+        return await self.update.trigger(update, **context)
+
+    async def _parse_update(self, bot: Bot, raw: dict[str, Any], **kwargs: Any) -> Update | None:
+        try:
+            return Update.model_validate(raw, context={"bot": bot})
+        except ValidationError as error:
+            update_id = raw.get("update_id") if isinstance(raw, dict) else None
+            update = Update(update_id=update_id if isinstance(update_id, int) else 0).as_(bot)
+            loggers.webhook.warning(
+                "Skipping update id=%d for bot id=%d (%d validation errors)",
+                update.update_id,
+                bot.id,
+                error.error_count(),
+            )
+            await self.propagate_event(
+                update_type="error",
+                event=ErrorEvent(update=update, exception=error).as_(bot),
+                **{**self.workflow_data, **kwargs, "bot": bot, "event_update": update},
+            )
+            return None
+
     async def feed_raw_update(self, bot: Bot, update: dict[str, Any], **kwargs: Any) -> Any:
         """
         Main entry point for incoming updates with automatic Dict->Update serializer
@@ -192,7 +223,9 @@ class Dispatcher(Router):
         :param update:
         :param kwargs:
         """
-        parsed_update = Update.model_validate(update, context={"bot": bot})
+        parsed_update = await self._parse_update(bot, update, **kwargs)
+        if parsed_update is None:
+            return UNHANDLED
         return await self._feed_webhook_update(bot=bot, update=parsed_update, **kwargs)
 
     @classmethod
@@ -270,10 +303,7 @@ class Dispatcher(Router):
             event = update.event
         except UpdateTypeLookupError as e:
             warnings.warn(
-                "Detected unknown update type.\n"
-                "Seems like Telegram Bot API was updated and you have "
-                "installed not latest version of litegram framework"
-                f"\nUpdate: {update.model_dump_json(exclude_unset=True)}",
+                "Detected unknown update type. Check for a newer version of litegram.",
                 RuntimeWarning,
                 stacklevel=2,
             )
@@ -375,7 +405,7 @@ class Dispatcher(Router):
         :param kwargs:
         :return:
         """
-        user: User = await bot.me()
+        user = await bot.me()
         loggers.dispatcher.info(
             "Run polling for bot @%s id=%d - %r",
             user.username,
@@ -442,7 +472,9 @@ class Dispatcher(Router):
         **kwargs: Any,
     ) -> TelegramMethod[TelegramType] | None:
         if not isinstance(update, Update):  # Allow to use raw updates
-            update = Update.model_validate(update, context={"bot": bot})
+            update = await self._parse_update(bot, update, **kwargs)
+            if update is None:
+                return None
 
         ctx = contextvars.copy_context()
         loop = asyncio.get_running_loop()

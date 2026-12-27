@@ -23,6 +23,7 @@ class StorageKey:
     thread_id: int | None = None
     business_connection_id: str | None = None
     destiny: str = DEFAULT_DESTINY
+    is_guest: bool = False
 
 
 class KeyBuilder(ABC):
@@ -51,7 +52,7 @@ class DefaultKeyBuilder(KeyBuilder):
     optional bot_id, business_connection_id, destiny and field.
 
     Format:
-     :code:`<prefix>:<bot_id?>:<business_connection_id?>:<chat_id>:<user_id>:<destiny?>:<field?>`
+     :code:`<prefix>:<bot_id?>:<business_connection_id?>:<guest?>:<chat_id>:<thread_id?>:<user_id>:<destiny?>:<field?>`
     """
 
     def __init__(
@@ -62,6 +63,7 @@ class DefaultKeyBuilder(KeyBuilder):
         with_bot_id: bool = False,
         with_business_connection_id: bool = False,
         with_destiny: bool = False,
+        with_guest: bool = True,
     ) -> None:
         """
         :param prefix: prefix for all records
@@ -69,12 +71,14 @@ class DefaultKeyBuilder(KeyBuilder):
         :param with_bot_id: include Bot id in the key
         :param with_business_connection_id: include business connection id
         :param with_destiny: include destiny key
+        :param with_guest: separate guest chats from regular chats
         """
         self.prefix = prefix
         self.separator = separator
         self.with_bot_id = with_bot_id
         self.with_business_connection_id = with_business_connection_id
         self.with_destiny = with_destiny
+        self.with_guest = with_guest
 
     def build(
         self,
@@ -86,6 +90,8 @@ class DefaultKeyBuilder(KeyBuilder):
             parts.append(str(key.bot_id))
         if self.with_business_connection_id and key.business_connection_id:
             parts.append(str(key.business_connection_id))
+        if self.with_guest and key.is_guest:
+            parts.append("guest")
         parts.append(str(key.chat_id))
         if key.thread_id:
             parts.append(str(key.thread_id))

@@ -18,6 +18,7 @@ from litegram.dispatcher.dispatcher import Dispatcher
 from litegram.dispatcher.event.bases import UNHANDLED, SkipHandler
 from litegram.dispatcher.router import Router
 from litegram.methods import GetMe, GetUpdates, SendMessage, TelegramMethod
+from litegram.test import bot_profile
 from litegram.types import (
     BusinessConnection,
     BusinessMessagesDeleted,
@@ -997,7 +998,7 @@ class TestDispatcher:
         ):
             await dispatcher.start_polling(bot, bot=bot)
 
-        bot.add_result_for(GetMe, ok=True, result=User(id=42, is_bot=True, first_name="The bot", username="tbot"))
+        bot.add_result_for(GetMe, ok=True, result=bot_profile(id=42, first_name="The bot", username="tbot"))
 
         async def _mock_updates(*_):
             yield Update(update_id=42)
@@ -1055,7 +1056,7 @@ class TestDispatcher:
     @pytest.mark.anyio
     async def test_stop_polling_by_method(self, bot: MockedBot):
         dispatcher = Dispatcher()
-        bot.add_result_for(GetMe, ok=True, result=User(id=42, is_bot=True, first_name="The bot", username="tbot"))
+        bot.add_result_for(GetMe, ok=True, result=bot_profile(id=42, first_name="The bot", username="tbot"))
         running = Event()
 
         async def _mock_updates(*_):
@@ -1089,7 +1090,7 @@ class TestDispatcher:
     @pytest.mark.anyio
     async def test_stop_polling_by_signal(self, bot: MockedBot):
         dispatcher = Dispatcher()
-        bot.add_result_for(GetMe, ok=True, result=User(id=42, is_bot=True, first_name="The bot", username="tbot"))
+        bot.add_result_for(GetMe, ok=True, result=bot_profile(id=42, first_name="The bot", username="tbot"))
         running = Event()
 
         async def _mock_updates(*_):

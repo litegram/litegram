@@ -68,7 +68,7 @@ class ObjectSpec:
         return snake_case(self.name)
 
     @property
-    def is_method(self) -> str:
+    def is_method(self) -> bool:
         return self.category == "methods"
 
     def field(self, name: str) -> FieldSpec | None:

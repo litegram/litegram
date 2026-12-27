@@ -226,3 +226,12 @@ msgstr ""
 #~ "<https://core.telegram.org/bots/api#games>`_ to be returned, serves as the "
 #~ "unique identifier for the game"
 #~ msgstr ""
+
+msgid "This object represents an incoming callback query from a callback button in an `inline keyboard <https://core.telegram.org/bots/features#inline-keyboards>`_ or in a `rich message <https://core.telegram.org/bots/api#richmessage>`_. If the button that originated the query belongs to a message sent by the bot, the field *message* will be present, unless the field *inline_message_id* is used instead as specified by the parameter *callback_query_mode* of the method :class:`litegram.methods.set_my_settings.SetMySettings`. If the button belongs to a message sent via the bot (in `inline mode <https://core.telegram.org/bots/api#inline-mode>`_), the field *inline_message_id* will be present. Exactly one of the fields *data* or *game_short_name* will be present."
+msgstr "Запрос от нажатия кнопки во встроенной клавиатуре или в форматированном сообщении. Для сообщений от бота параметр *callback_query_mode* метода :class:`litegram.methods.set_my_settings.SetMySettings` определяет, придёт ли поле *message* или *inline_message_id*. Для сообщений, отправленных через бота во встроенном режиме, приходит *inline_message_id*. Заполнено ровно одно из полей *data* и *game_short_name*."
+
+msgid "*Optional*. Identifier of the message sent via the bot in inline mode, that originated the query. Can also be present for messages sent by the bot, depending on the parameter *callback_query_mode* of the method :class:`litegram.methods.set_my_settings.SetMySettings`."
+msgstr "*Необязательно*. Идентификатор сообщения, отправленного через бота во встроенном режиме. Для сообщений от самого бота зависит от параметра *callback_query_mode* метода :class:`litegram.methods.set_my_settings.SetMySettings`."
+
+msgid "*Optional*. Data associated with the callback button. Be aware that the message that originated the query can contain no callback buttons with this data."
+msgstr "*Необязательно*. Данные кнопки. В исходном сообщении может уже не быть кнопок с этими данными."

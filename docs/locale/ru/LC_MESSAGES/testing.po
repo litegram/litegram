@@ -1,0 +1,19 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Testing bots offline"
+msgstr "Тестирование ботов без сети"
+
+msgid "``litegram.test`` runs the real dispatcher against an in-memory Bot API session. Each environment owns its chat history, method calls and clock. Use a fresh dispatcher per test for isolated FSM storage."
+msgstr "В ``litegram.test`` обычный диспетчер работает с имитацией Bot API в памяти. У каждого окружения своя история чатов, вызовов методов и своё время. Создавайте новый диспетчер для каждого теста, чтобы изолировать состояния FSM."
+
+msgid "Use ``Blueprint`` to seed a bot profile, users, chats, memberships, downloadable files and the starting timestamp. Use ``env.advance(seconds)`` to advance message timestamps. Actors support ``send``, ``click`` and ``follow_deep_link``. For any other event, pass its payload to ``env.feed(widget_query=payload)`` or supply a complete update. The environment records the last handler and router."
+msgstr "В ``Blueprint`` задайте профиль бота, пользователей, чаты, участников, доступные файлы и начальное время. Метод ``env.advance(seconds)`` сдвигает время сообщений. У тестовых пользователей есть методы ``send``, ``click`` и ``follow_deep_link``. Для других событий передайте данные в ``env.feed(widget_query=payload)`` или укажите обновление целиком. Окружение запоминает последний обработчик и роутер."
+
+msgid "The session models text messages, widgets, structured rich blocks, edits, deletion, callback answers, membership lookup, downloads and bot settings. It records unsupported calls and raises ``NotImplementedError``. Use ``env.on`` to provide a result, exception or sync/async function taking the request. Returned data is validated against the method's response type."
+msgstr "Сессия поддерживает текстовые сообщения, виджеты, структурированные блоки, редактирование, удаление, ответы на нажатия кнопок, получение участника чата, скачивание файлов и настройки бота. Для неподдерживаемых методов сессия записывает вызов и вызывает ``NotImplementedError``. Через ``env.on`` можно задать результат, исключение или синхронную либо асинхронную функцию, принимающую запрос. Сессия проверит тип ответа."
+
+msgid "For pytest, install ``litegram[test]`` and add ``pytest_plugins = (\"litegram.test.plugin\",)`` to the root ``conftest.py``. The plugin supplies ``bot_env`` and ``bot_user``. Override the ``bot_dispatcher`` and ``bot_blueprint`` fixtures to use your own routes and data."
+msgstr "Для pytest установите ``litegram[test]`` и добавьте ``pytest_plugins = (\"litegram.test.plugin\",)`` в корневой ``conftest.py``. Плагин предоставляет фикстуры ``bot_env`` и ``bot_user``. Переопределите ``bot_dispatcher`` и ``bot_blueprint``, чтобы подключить свои роутеры и данные."

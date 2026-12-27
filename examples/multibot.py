@@ -6,19 +6,20 @@ from os import getenv
 from typing import TYPE_CHECKING, Any
 
 import uvicorn
-from litestar import Litestar, Request, post
+from litestar import Litestar
 
 from litegram import Bot, Dispatcher, F, Router
+from litegram.client.default import DefaultBotProperties
 from litegram.client.session.httpx import HttpxSession
 from litegram.enums import ParseMode
 from litegram.exceptions import TelegramUnauthorizedError
 from litegram.filters import Command, CommandObject
 from litegram.fsm.storage.memory import MemoryStorage
-from litegram.types import Update
 from litegram.utils.token import TokenValidationError, validate_token
 from litegram.webhook.litestar_server import (
     SimpleRequestHandler,
     TokenBasedRequestHandler,
+    setup_application,
 )
 
 if TYPE_CHECKING:
@@ -48,15 +49,20 @@ def is_bot_token(value: str) -> bool | dict[str, Any]:
 
 
 @main_router.message(Command("add", magic=F.args.func(is_bot_token)))
-async def command_add_bot(message: Message, command: CommandObject, bot: Bot) -> Any:
-    new_bot = Bot(token=command.args, session=bot.session)
+async def command_add_bot(
+    message: Message, command: CommandObject, bot: Bot, multibot_handler: TokenBasedRequestHandler
+) -> Any:
+    if not command.args:
+        return message.answer("Missing bot token")
+    new_bot = Bot(token=command.args, session=bot.session, default=bot.default)
     try:
         bot_user = await new_bot.get_me()
     except TelegramUnauthorizedError:
         return message.answer("Invalid token")
     await new_bot.delete_webhook(drop_pending_updates=True)
     await new_bot.set_webhook(OTHER_BOTS_URL.format(bot_token=command.args))
-    return await message.answer(f"Bot @{bot_user.username} successful added")
+    multibot_handler.bots[command.args] = new_bot
+    return await message.answer(f"Bot @{bot_user.username} added")
 
 
 async def on_startup(bot: Bot) -> None:
@@ -66,7 +72,7 @@ async def on_startup(bot: Bot) -> None:
 def main() -> None:
     logging.basicConfig(level=logging.INFO, stream=sys.stdout)
     session = HttpxSession()
-    bot_settings = {"session": session, "parse_mode": ParseMode.HTML}
+    bot_settings = {"session": session, "default": DefaultBotProperties(parse_mode=ParseMode.HTML)}
     bot = Bot(token=MAIN_BOT_TOKEN, **bot_settings)
     storage = MemoryStorage()
 
@@ -84,16 +90,12 @@ def main() -> None:
         bot_settings=bot_settings,
     )
 
-    # And finally start webserver
-    app = Litestar(
-        route_handlers=[post(MAIN_BOT_PATH)(main_handler), post(OTHER_BOTS_PATH)(multibot_handler)],
-        on_startup=[lambda: main_dispatcher.emit_startup(bot=bot)],
-        on_shutdown=[
-            lambda: main_dispatcher.emit_shutdown(bot=bot),
-            bot.session.close,
-            multibot_handler.close,
-        ],
-    )
+    main_dispatcher["multibot_handler"] = multibot_handler
+    app = Litestar()
+    setup_application(app, main_dispatcher, bot=bot)
+    setup_application(app, multibot_dispatcher)
+    main_handler.register(app, MAIN_BOT_PATH)
+    multibot_handler.register(app, OTHER_BOTS_PATH.replace("{bot_token}", "{bot_token:str}"))
 
     uvicorn.run(app, host=WEB_SERVER_HOST, port=WEB_SERVER_PORT)
 

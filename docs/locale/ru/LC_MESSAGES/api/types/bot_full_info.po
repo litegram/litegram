@@ -1,0 +1,67 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "BotFullInfo"
+msgstr "BotFullInfo"
+
+msgid "This object contains full information about the bot itself."
+msgstr "Полная информация о самом боте."
+
+msgid "Source: https://core.telegram.org/bots/api#botfullinfo"
+msgstr "Источник https://core.telegram.org/bots/api#botfullinfo"
+
+msgid "Unique identifier for this bot. This number may have more than 32 significant bits and some programming languages may have difficulty/silent defects in interpreting it. But it has at most 52 significant bits, so a 64-bit integer or double-precision float type is safe for storing this identifier."
+msgstr "Уникальный идентификатор бота. Может занимать до 52 значащих бит. Для хранения подходит 64-битное целое число."
+
+msgid "Always :code:`True`"
+msgstr "Всегда :code:`True`"
+
+msgid "Bot's first name"
+msgstr "Имя бота"
+
+msgid "*Optional*. Bot's username"
+msgstr "*Необязательно*. Имя пользователя бота"
+
+msgid "*Optional*. If non-empty, the list of all `active usernames <https://telegram.org/blog/topics-in-groups-collectible-usernames#collectible-usernames>`_ of the bot"
+msgstr "*Необязательно*. Список всех активных имён пользователя бота"
+
+msgid ":code:`True`, if the bot can be added to groups"
+msgstr ":code:`True`, если бота можно добавлять в группы"
+
+msgid ":code:`True`, if `privacy mode <https://core.telegram.org/bots/features#privacy-mode>`_ is disabled for the bot"
+msgstr ":code:`True`, если режим конфиденциальности отключён"
+
+msgid ":code:`True`, if the bot supports guest queries from chats it is not a member of"
+msgstr ":code:`True`, если бот принимает гостевые запросы из чатов, где он не состоит"
+
+msgid ":code:`True`, if the bot supports inline queries"
+msgstr ":code:`True`, если бот поддерживает встроенные запросы"
+
+msgid "*Optional*. Placeholder for inline queries, which is shown in the input field after the bot's username; omitted if the default placeholder is used"
+msgstr "*Необязательно*. Подсказка для встроенных запросов. Поле отсутствует при стандартной подсказке."
+
+msgid ":code:`True`, if the bot requests the location of the user with every inline query"
+msgstr ":code:`True`, если бот запрашивает местоположение при каждом встроенном запросе"
+
+msgid ":code:`True`, if the bot can be connected to a user account to manage it"
+msgstr ":code:`True`, если бота можно подключить к аккаунту пользователя для управления им"
+
+msgid ":code:`True`, if the bot has a main Web App"
+msgstr ":code:`True`, если у бота есть основное мини-приложение"
+
+msgid ":code:`True`, if the bot has forum topic mode enabled in private chats"
+msgstr ":code:`True`, если в личных чатах с ботом включён режим тем"
+
+msgid ":code:`True`, if the bot allows users to create and delete topics in private chats"
+msgstr ":code:`True`, если пользователи могут создавать и удалять темы в личных чатах с ботом"
+
+msgid ":code:`True`, if topics in private chats with the bot are shown in a sidebar"
+msgstr ":code:`True`, если темы в личных чатах с ботом отображаются на боковой панели"
+
+msgid ":code:`True`, if other bots can be created to be controlled by the bot"
+msgstr ":code:`True`, если можно создавать других ботов под управлением этого бота"
+
+msgid ":code:`True`, if the bot supports join request queries and can be assigned to process them"
+msgstr ":code:`True`, если боту можно поручать обработку заявок на вступление"

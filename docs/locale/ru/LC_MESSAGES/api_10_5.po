@@ -1,0 +1,46 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "Migrating to Bot API 10.5"
+msgstr "Переход на Bot API 10.5"
+
+msgid "Bot profile and settings"
+msgstr "Профиль и настройки бота"
+
+msgid "Both ``await bot.get_me()`` and the cached ``await bot.me()`` now return :class:`~litegram.types.bot_full_info.BotFullInfo`. Change annotations that used ``User`` and read bot capabilities from this profile. It has no ``last_name``. The helpers ``full_name``, ``url``, ``mention_html()`` and ``mention_markdown()`` remain available."
+msgstr "Методы ``await bot.get_me()`` и ``await bot.me()`` теперь возвращают :class:`~litegram.types.bot_full_info.BotFullInfo`. Второй метод кеширует результат. Обновите аннотации, где использовали ``User``, и читайте возможности бота из нового профиля. В нём нет поля ``last_name``. Свойства ``full_name``, ``url`` и методы ``mention_html()``, ``mention_markdown()`` по-прежнему доступны."
+
+msgid "``await bot.usernames()`` lists the primary username and active aliases without case-insensitive duplicates. Command filters recognize all these names. A successful ``set_my_settings`` or ``set_my_name`` call clears the cached profile."
+msgstr "Метод ``await bot.usernames()`` возвращает основное имя и активные псевдонимы, исключая повторы без учёта регистра. Фильтры команд распознают все эти имена. После успешного вызова ``set_my_settings`` или ``set_my_name`` кеш профиля очищается."
+
+msgid "With ``AUTO`` or ``INLINE``, a callback from a bot message can carry ``inline_message_id`` instead of ``message``. Check which is present before editing. A write-access service message can now identify the owner who invited the user through ``message.write_access_allowed.inviter``."
+msgstr "В режимах ``AUTO`` и ``INLINE`` при нажатии кнопки в сообщении бота вместо ``message`` может прийти ``inline_message_id``. Перед редактированием проверьте, какое поле заполнено. В сервисном сообщении о разрешении писать пользователю поле ``message.write_access_allowed.inviter`` может содержать сведения о владельце бота, пригласившем пользователя."
+
+msgid "Expandable quotations"
+msgstr "Раскрывающиеся цитаты"
+
+msgid "Use ``blocks`` in place of ``text`` for both input and received expandable quotations. Wrap plain text in a paragraph."
+msgstr "Во входящих и исходящих раскрывающихся цитатах используйте ``blocks`` вместо ``text``. Обычный текст поместите в абзац."
+
+msgid "Dispatcher changes"
+msgstr "Изменения диспетчера"
+
+msgid "Filters registered with ``dp.update.filter(...)`` now run before event routing. A rejected update stops there. Filters in ``and_f`` receive earlier results."
+msgstr "Фильтры ``dp.update.filter(...)`` теперь выполняются до маршрутизации событий и могут остановить обработку обновления. Внутри ``and_f`` следующие фильтры получают результаты предыдущих."
+
+msgid "A filter returning an unawaited coroutine raises ``TypeError``. Use an async filter and await the check inside it. Move scene entry filters to the handler that enters the scene."
+msgstr "Если фильтр вернул корутину, возникает ``TypeError``. Сделайте фильтр асинхронным и выполните проверку через ``await`` внутри него. Фильтры входа в сцену перенесите в обработчик, который открывает сцену."
+
+msgid "``Dispatcher(fsm_key_on_sender_chat=True)`` separates FSM state by sender chat for messages sent on behalf of a chat. Existing keys remain unchanged by default."
+msgstr "При ``Dispatcher(fsm_key_on_sender_chat=True)`` состояние FSM для сообщений от имени чата хранится отдельно по идентификатору отправляющего чата. По умолчанию существующие ключи сохраняются."
+
+msgid "Guest messages use separate FSM records by default. The default key builder adds a ``guest`` segment to their keys. Regular chat keys keep their previous format."
+msgstr "Для гостевых сообщений FSM по умолчанию использует отдельные записи. В их ключи добавляется сегмент ``guest``. Формат ключей обычных чатов сохраняется."
+
+msgid "A raw update that fails model validation reaches error handlers with only its update ID and the exception. Webhooks acknowledge it to avoid repeated delivery."
+msgstr "Если данные обновления не проходят валидацию, обработчик ошибок получает исключение и обновление только с идентификатором. Вебхук подтверждает получение, чтобы Telegram не отправлял его повторно."
+
+msgid "String enums now render their values. For example, ``str(ParseMode.HTML)`` is ``\"HTML\"``."
+msgstr "Строковые перечисления теперь выводят своё значение. Например, ``str(ParseMode.HTML)`` возвращает ``\"HTML\"``."

@@ -10,5 +10,6 @@ multi_parse:
     - InputMediaAnimation
     - InputMediaAudio
     - InputMediaDocument
+    - InputMediaLivePhoto
     - InputMediaPhoto
     - InputMediaVideo

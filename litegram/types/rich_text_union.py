@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Annotated, Any
 
-from pydantic import Discriminator, Tag
+from pydantic import Discriminator, FailFast, Tag
 from typing_extensions import TypeAliasType
 
 from ..enums import RichTextType
@@ -49,7 +49,7 @@ RichTextUnion = TypeAliasType(
     "RichTextUnion",
     Annotated[
         Annotated[str, Tag("str")]
-        | Annotated[list["RichTextUnion"], Tag("list")]
+        | Annotated[list["RichTextUnion"], FailFast(), Tag("list")]
         | Annotated[RichTextAnchor, Tag(RichTextType.ANCHOR)]
         | Annotated[RichTextAnchorLink, Tag(RichTextType.ANCHOR_LINK)]
         | Annotated[RichTextBankCardNumber, Tag(RichTextType.BANK_CARD_NUMBER)]

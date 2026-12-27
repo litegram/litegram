@@ -23,6 +23,7 @@ if TYPE_CHECKING:
         SendPaidMedia,
         SendPhoto,
         SendPoll,
+        SendRichMessage,
         SendSticker,
         SendVenue,
         SendVideo,
@@ -30,11 +31,13 @@ if TYPE_CHECKING:
         SendVoice,
     )
     from .date_time_union import DateTimeUnion
+    from .ephemeral_message_parameters import EphemeralMessageParameters
     from .inline_keyboard_markup import InlineKeyboardMarkup
     from .input_file import InputFile
     from .input_file_union import InputFileUnion
     from .input_paid_media_union import InputPaidMediaUnion
     from .input_poll_option_union import InputPollOptionUnion
+    from .input_rich_message import InputRichMessage
     from .labeled_price import LabeledPrice
     from .link_preview_options import LinkPreviewOptions
     from .media_union import MediaUnion
@@ -3001,3 +3004,38 @@ class InaccessibleMessage(MaybeInaccessibleMessage):
             quote_entities=quote_entities,
             quote_position=quote_position,
         )
+
+    def answer_rich(
+        self,
+        rich_message: InputRichMessage,
+        *,
+        disable_notification: bool | None = None,
+        protect_content: bool | None = None,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        suggested_post_parameters: SuggestedPostParameters | None = None,
+        reply_parameters: ReplyParameters | None = None,
+        reply_markup: ReplyMarkupUnion | None = None,
+        ephemeral_message_parameters: EphemeralMessageParameters | None = None,
+        **kwargs: Any,
+    ) -> SendRichMessage:
+        """Send a rich message to the current chat."""
+        from ..methods import SendRichMessage
+
+        return SendRichMessage(
+            chat_id=self.chat.id,
+            rich_message=rich_message,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            suggested_post_parameters=suggested_post_parameters,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            ephemeral_message_parameters=ephemeral_message_parameters,
+            **kwargs,
+        ).as_(self._bot)
+
+    def reply_rich(self, rich_message: InputRichMessage, **kwargs: Any) -> SendRichMessage:
+        """Reply to this message with rich content."""
+        return self.answer_rich(rich_message, reply_parameters=self.as_reply_parameters(), **kwargs)

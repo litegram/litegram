@@ -21,6 +21,8 @@ Contents
     :maxdepth: 3
 
     install
+    api_10_5
+    testing
     api_10_4_ru
     api/index
     dispatcher/index

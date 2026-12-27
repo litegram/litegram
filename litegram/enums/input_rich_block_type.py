@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class InputRichBlockType(str, Enum):
+class InputRichBlockType(StrEnum):
     """
     This object represents the type of a inputrichblock object.
 

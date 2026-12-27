@@ -33,6 +33,7 @@ from .bot_command_scope_chat_member import BotCommandScopeChatMember
 from .bot_command_scope_default import BotCommandScopeDefault
 from .bot_command_scope_union import BotCommandScopeUnion
 from .bot_description import BotDescription
+from .bot_full_info import BotFullInfo
 from .bot_name import BotName
 from .bot_short_description import BotShortDescription
 from .bot_subscription_updated import BotSubscriptionUpdated
@@ -504,6 +505,7 @@ __all__ = (
     "BotCommandScopeDefault",
     "BotCommandScopeUnion",
     "BotDescription",
+    "BotFullInfo",
     "BotName",
     "BotShortDescription",
     "BotSubscriptionUpdated",
@@ -952,22 +954,19 @@ __all__ = (
 
 from ..client.default import Default as _Default
 
-# Load typing forward refs for every TelegramObject
+# All generated models use the same forward references.
+_types_namespace = {
+    "datetime": datetime,
+    "List": list,
+    "Optional": Optional,
+    "Union": Union,
+    "Literal": Literal,
+    "Default": _Default,
+    **{name: globals()[name] for name in __all__},
+}
 for _entity_name in __all__:
-    _entity = globals()[_entity_name]
-    if not hasattr(_entity, "model_rebuild"):
-        continue
-    _entity.model_rebuild(
-        _types_namespace={
-            "datetime": datetime,
-            "List": list,
-            "Optional": Optional,
-            "Union": Union,
-            "Literal": Literal,
-            "Default": _Default,
-            **{k: v for k, v in globals().items() if k in __all__},
-        }
-    )
+    _entity = _types_namespace[_entity_name]
+    if hasattr(_entity, "model_rebuild"):
+        _entity.model_rebuild(_types_namespace=_types_namespace)
 
-del _entity
-del _entity_name
+del _entity, _entity_name, _types_namespace

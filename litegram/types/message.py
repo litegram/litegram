@@ -17,8 +17,14 @@ from .reply_parameters import ReplyParameters
 
 if TYPE_CHECKING:
     from ..methods import (
+        AnswerGuestQuery,
         CopyMessage,
+        DeleteEphemeralMessage,
         DeleteMessage,
+        EditEphemeralMessageCaption,
+        EditEphemeralMessageMedia,
+        EditEphemeralMessageReplyMarkup,
+        EditEphemeralMessageText,
         EditMessageCaption,
         EditMessageLiveLocation,
         EditMessageMedia,
@@ -33,12 +39,14 @@ if TYPE_CHECKING:
         SendDocument,
         SendGame,
         SendInvoice,
+        SendLivePhoto,
         SendLocation,
         SendMediaGroup,
         SendMessage,
         SendPaidMedia,
         SendPhoto,
         SendPoll,
+        SendRichMessage,
         SendSticker,
         SendVenue,
         SendVideo,
@@ -70,6 +78,7 @@ if TYPE_CHECKING:
     from .direct_message_price_changed import DirectMessagePriceChanged
     from .direct_messages_topic import DirectMessagesTopic
     from .document import Document
+    from .ephemeral_message_parameters import EphemeralMessageParameters
     from .external_reply_info import ExternalReplyInfo
     from .forum_topic_closed import ForumTopicClosed
     from .forum_topic_created import ForumTopicCreated
@@ -84,11 +93,13 @@ if TYPE_CHECKING:
     from .giveaway_created import GiveawayCreated
     from .giveaway_winners import GiveawayWinners
     from .inline_keyboard_markup import InlineKeyboardMarkup
+    from .inline_query_result_union import InlineQueryResultUnion
     from .input_file import InputFile
     from .input_file_union import InputFileUnion
     from .input_media_union import InputMediaUnion
     from .input_paid_media_union import InputPaidMediaUnion
     from .input_poll_option_union import InputPollOptionUnion
+    from .input_rich_message import InputRichMessage
     from .invoice import Invoice
     from .labeled_price import LabeledPrice
     from .link_preview_options import LinkPreviewOptions
@@ -710,6 +721,32 @@ class Message(MaybeInaccessibleMessage):
 
     @property
     def content_type(self) -> str:
+        if self.rich_message is not None:
+            return ContentType.RICH_MESSAGE
+        if self.widget is not None:
+            return ContentType.WIDGET
+        if self.live_photo is not None:
+            return ContentType.LIVE_PHOTO
+        if self.chat_owner_left is not None:
+            return ContentType.CHAT_OWNER_LEFT
+        if self.chat_owner_changed is not None:
+            return ContentType.CHAT_OWNER_CHANGED
+        if self.community_chat_added is not None:
+            return ContentType.COMMUNITY_CHAT_ADDED
+        if self.community_chat_joined is not None:
+            return ContentType.COMMUNITY_CHAT_JOINED
+        if self.community_chat_removed is not None:
+            return ContentType.COMMUNITY_CHAT_REMOVED
+        if self.managed_bot_created is not None:
+            return ContentType.MANAGED_BOT_CREATED
+        if self.paid_messages_waived is not None:
+            return ContentType.PAID_MESSAGES_WAIVED
+        if self.poll_option_added is not None:
+            return ContentType.POLL_OPTION_ADDED
+        if self.poll_option_deleted is not None:
+            return ContentType.POLL_OPTION_DELETED
+        if self.ton_wallet_transfer is not None:
+            return ContentType.TON_WALLET_TRANSFER
         if self.text:
             return ContentType.TEXT
         if self.audio:
@@ -871,9 +908,12 @@ class Message(MaybeInaccessibleMessage):
         quote_entities: list[MessageEntity] | None = None,
         quote_position: int | None = None,
     ) -> ReplyParameters:
+        ephemeral = self.ephemeral_message_id is not None
+        omit_chat = ephemeral or self.business_connection_id is not None or self.chat.is_direct_messages
         return ReplyParameters(
-            message_id=self.message_id,
-            chat_id=self.chat.id,
+            message_id=None if ephemeral else self.message_id,
+            chat_id=None if omit_chat else self.chat.id,
+            ephemeral_message_id=self.ephemeral_message_id,
             allow_sending_without_reply=allow_sending_without_reply,
             quote=quote,
             quote_parse_mode=quote_parse_mode,
@@ -943,6 +983,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendAnimation(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -1120,6 +1162,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendAudio(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -1281,6 +1325,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendContact(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -1429,6 +1475,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendDocument(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -1945,6 +1993,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendLocation(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -2213,6 +2263,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendMessage(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -2365,6 +2417,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendPhoto(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -2831,6 +2885,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendSticker(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -2975,6 +3031,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendVenue(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -3153,6 +3211,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendVideo(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -3333,6 +3393,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendVideoNote(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -3479,6 +3541,8 @@ class Message(MaybeInaccessibleMessage):
 
         assert self.chat is not None, "This method can be used only if chat is present in the message."
 
+        if self.ephemeral_message_id is not None:
+            kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
         return SendVoice(
             chat_id=self.chat.id,
             message_thread_id=self.message_thread_id if self.is_topic_message else None,
@@ -3599,6 +3663,8 @@ class Message(MaybeInaccessibleMessage):
         | SendMessage
         | SendPhoto
         | SendPoll
+        | SendRichMessage
+        | SendLivePhoto
         | SendDice
         | SendSticker
         | SendVenue
@@ -3636,10 +3702,12 @@ class Message(MaybeInaccessibleMessage):
             SendContact,
             SendDice,
             SendDocument,
+            SendLivePhoto,
             SendLocation,
             SendMessage,
             SendPhoto,
             SendPoll,
+            SendRichMessage,
             SendSticker,
             SendVenue,
             SendVideo,
@@ -3662,6 +3730,22 @@ class Message(MaybeInaccessibleMessage):
             "message_effect_id": message_effect_id or self.effect_id,
         }
 
+        if self.rich_message:
+            return SendRichMessage(
+                rich_message=self.rich_message.to_input(),
+                **{k: v for k, v in kwargs.items() if k in SendRichMessage.model_fields},
+            ).as_(self._bot)
+        if self.live_photo:
+            photos = self.live_photo.photo or self.photo
+            if not photos:
+                raise ValueError("A live photo requires a static photo to send a copy")
+            return SendLivePhoto(
+                live_photo=self.live_photo.file_id,
+                photo=photos[-1].file_id,
+                caption=self.caption,
+                caption_entities=self.caption_entities,
+                **{k: v for k, v in kwargs.items() if k in SendLivePhoto.model_fields},
+            ).as_(self._bot)
         if self.text:
             return SendMessage(
                 text=self.text,
@@ -4548,3 +4632,138 @@ class Message(MaybeInaccessibleMessage):
             reply_markup=reply_markup,
             **kwargs,
         ).as_(self._bot)
+
+    def answer_guest_query(self, result: InlineQueryResultUnion, **kwargs: Any) -> AnswerGuestQuery:
+        from ..methods import AnswerGuestQuery
+
+        if self.guest_query_id is None:
+            raise ValueError("This message has no guest_query_id")
+        return AnswerGuestQuery(guest_query_id=self.guest_query_id, result=result, **kwargs).as_(self._bot)
+
+    def as_ephemeral_message_parameters(
+        self, callback_query_id: str | None = None, replace_callback_query_message: bool | None = None
+    ) -> EphemeralMessageParameters | None:
+        from .ephemeral_message_parameters import EphemeralMessageParameters
+
+        if self.ephemeral_message_id is None or self.from_user is None:
+            return None
+        return EphemeralMessageParameters(
+            receiver_user_id=self.from_user.id,
+            callback_query_id=callback_query_id,
+            replace_callback_query_message=replace_callback_query_message,
+        )
+
+    def _ephemeral_target(self) -> dict[str, int]:
+        if self.ephemeral_message_id is None or self.receiver_user is None:
+            raise ValueError("Editing or deleting requires ephemeral_message_id and receiver_user")
+        return {
+            "chat_id": self.chat.id,
+            "ephemeral_message_id": self.ephemeral_message_id,
+            "receiver_user_id": self.receiver_user.id,
+        }
+
+    def answer_rich(
+        self,
+        rich_message: InputRichMessage,
+        *,
+        disable_notification: bool | None = None,
+        protect_content: bool | None = None,
+        allow_paid_broadcast: bool | None = None,
+        message_effect_id: str | None = None,
+        suggested_post_parameters: SuggestedPostParameters | None = None,
+        reply_parameters: ReplyParameters | None = None,
+        reply_markup: ReplyMarkupUnion | None = None,
+        ephemeral_message_parameters: EphemeralMessageParameters | None = None,
+        **kwargs: Any,
+    ) -> SendRichMessage:
+        """Send a rich message to the current chat."""
+        from ..methods import SendRichMessage
+
+        kwargs.setdefault("business_connection_id", self.business_connection_id)
+        if self.is_topic_message:
+            kwargs.setdefault("message_thread_id", self.message_thread_id)
+        if self.direct_messages_topic:
+            kwargs.setdefault("direct_messages_topic_id", self.direct_messages_topic.topic_id)
+        return SendRichMessage(
+            chat_id=self.chat.id,
+            rich_message=rich_message,
+            disable_notification=disable_notification,
+            protect_content=protect_content,
+            allow_paid_broadcast=allow_paid_broadcast,
+            message_effect_id=message_effect_id,
+            suggested_post_parameters=suggested_post_parameters,
+            reply_parameters=reply_parameters,
+            reply_markup=reply_markup,
+            ephemeral_message_parameters=ephemeral_message_parameters,
+            **kwargs,
+        ).as_(self._bot)
+
+    def reply_rich(self, rich_message: InputRichMessage, **kwargs: Any) -> SendRichMessage:
+        """Reply to this message with rich content."""
+        kwargs.setdefault("ephemeral_message_parameters", self.as_ephemeral_message_parameters())
+        return self.answer_rich(rich_message, reply_parameters=self.as_reply_parameters(), **kwargs)
+
+    def edit_ephemeral_text(
+        self,
+        text: str | None = None,
+        parse_mode: str | None = None,
+        entities: list[MessageEntity] | None = None,
+        rich_message: InputRichMessage | None = None,
+        link_preview_options: LinkPreviewOptions | None = None,
+        reply_markup: InlineKeyboardMarkup | None = None,
+        **kwargs: Any,
+    ) -> EditEphemeralMessageText:
+        from ..methods import EditEphemeralMessageText
+
+        return EditEphemeralMessageText(
+            text=text,
+            parse_mode=parse_mode,
+            entities=entities,
+            rich_message=rich_message,
+            link_preview_options=link_preview_options,
+            reply_markup=reply_markup,
+            **self._ephemeral_target(),
+            **kwargs,
+        ).as_(self._bot)
+
+    def edit_ephemeral_caption(
+        self,
+        caption: str | None = None,
+        parse_mode: str | None = None,
+        caption_entities: list[MessageEntity] | None = None,
+        show_caption_above_media: bool | None = None,
+        reply_markup: InlineKeyboardMarkup | None = None,
+        **kwargs: Any,
+    ) -> EditEphemeralMessageCaption:
+        from ..methods import EditEphemeralMessageCaption
+
+        return EditEphemeralMessageCaption(
+            caption=caption,
+            parse_mode=parse_mode,
+            caption_entities=caption_entities,
+            show_caption_above_media=show_caption_above_media,
+            reply_markup=reply_markup,
+            **self._ephemeral_target(),
+            **kwargs,
+        ).as_(self._bot)
+
+    def edit_ephemeral_media(
+        self, media: InputMediaUnion, reply_markup: InlineKeyboardMarkup | None = None, **kwargs: Any
+    ) -> EditEphemeralMessageMedia:
+        from ..methods import EditEphemeralMessageMedia
+
+        return EditEphemeralMessageMedia(media=media, reply_markup=reply_markup, **self._ephemeral_target(), **kwargs).as_(
+            self._bot
+        )
+
+    def edit_ephemeral_reply_markup(
+        self, reply_markup: InlineKeyboardMarkup | None = None, **kwargs: Any
+    ) -> EditEphemeralMessageReplyMarkup:
+        from ..methods import EditEphemeralMessageReplyMarkup
+
+        return EditEphemeralMessageReplyMarkup(reply_markup=reply_markup, **self._ephemeral_target(), **kwargs).as_(self._bot)
+
+    def delete_ephemeral(self, **kwargs: Any) -> DeleteEphemeralMessage:
+        from ..methods import DeleteEphemeralMessage
+
+        return DeleteEphemeralMessage(**self._ephemeral_target(), **kwargs).as_(self._bot)

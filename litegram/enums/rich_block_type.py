@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class RichBlockType(str, Enum):
+class RichBlockType(StrEnum):
     """
     This object represents the type of a richblock object.
 

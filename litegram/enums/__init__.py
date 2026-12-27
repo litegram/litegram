@@ -1,4 +1,7 @@
 from .bot_command_scope_type import BotCommandScopeType
+from .bot_subscription_updated_state import BotSubscriptionUpdatedState
+from .button_style import ButtonStyle
+from .callback_query_mode import CallbackQueryMode
 from .chat_action import ChatAction
 from .chat_boost_source_type import ChatBoostSourceType
 from .chat_member_status import ChatMemberStatus
@@ -42,6 +45,9 @@ from .widget_query_type_type import WidgetQueryTypeType
 
 __all__ = (
     "BotCommandScopeType",
+    "BotSubscriptionUpdatedState",
+    "ButtonStyle",
+    "CallbackQueryMode",
     "ChatAction",
     "ChatBoostSourceType",
     "ChatMemberStatus",

@@ -38,7 +38,7 @@ classifiers = [
     "Topic :: Communications :: Chat",
 ]
 dependencies = [
-    "httpx>=0.28.1,<0.29",
+    "httpx>=0.29.0,<0.30",
     "litestar>=2.25.0,<3.0",
     "pydantic>=2.14.4,<3.0",
     "aiofiles>=25.1.0,<26.0",
@@ -51,32 +51,36 @@ dynamic = ["version"]
 path = "litegram/__meta__.py"
 
 [project.optional-dependencies]
+test = [
+    "pytest>=9.2.0,<10",
+    "pytest-asyncio>=1.5.0,<2",
+]
 fast = [
-    "uvloop>=0.23.0,<0.24; (sys_platform == 'darwin' or sys_platform == 'linux') and platform_python_implementation != 'PyPy'",
+    "uvloop>=0.24.0,<0.25; (sys_platform == 'darwin' or sys_platform == 'linux') and platform_python_implementation != 'PyPy'",
     "httptools>=0.9.0,<0.10",
 ]
 speedups = [
     "litegram[fast]",
 ]
 redis = [
-    "redis[hiredis]>=8.1.0,<9.0",
+    "redis[hiredis]>=8.2.1,<9.0",
 ]
 mongo = [
     "motor>=3.7.1,<3.8",
-    "pymongo>=4.20.1,<5.0",
+    "pymongo>=4.20.3,<5.0",
 ]
 proxy = [
-    "httpx[socks]>=0.28.1,<0.29",
+    "httpx[socks]>=0.29.0,<0.30",
 ]
 i18n = [
-    "Babel>=2.18.0,<3",
+    "Babel>=2.19.0,<3",
 ]
 cli = [
-    "uvicorn[standard]>=0.54.0,<0.55",
+    "uvicorn[standard]>=0.58.0,<0.59",
     "rich-click>=1.9.9,<2.0",
 ]
 cryptography = [
-    "cryptography>=50.0.2,<51.0",
+    "cryptography>=51.0.1,<52.0",
 ]
 signature = [
     "litegram[cryptography]",
@@ -87,22 +91,22 @@ docs = [
     "sphinx-autobuild>=2025.8.25,<2026",
     "sphinx-copybutton>=0.5.2,<0.6",
     "furo>=2025.12.19,<2026",
-    "Sphinx-Substitution-Extensions>=2026.10.9,<2027",
+    "Sphinx-Substitution-Extensions>=2026.12.12,<2027",
     "towncrier>=26.9.0,<27",
-    "pygments>=2.21.0,<3",
-    "pymdown-extensions>=13.1.2,<14",
+    "pygments>=2.21.1,<3",
+    "pymdown-extensions>=14.0.1,<15",
     "markdown-include>=0.8.1,<0.9",
     "sphinxcontrib-towncrier>=0.5.0a0,<0.6",
 ]
 
 [dependency-groups]
 dev = [
-    "pyyaml>=6.0.4,<7",
-    "ruff>=0.17.6,<0.18",
+    "pyyaml>=6.0.5,<7",
+    "ruff>=0.17.8,<0.18",
     "pre-commit>=4.7.0,<5",
-    "packaging>=26.3,<27",
+    "packaging>=26.4,<27",
     "motor-types>=1.0.0b4,<2",
-    "ty==0.0.107",
+    "ty==1.5.0",
     "watchfiles>=1.3.0,<1.4",
 ]
 test = [
@@ -110,7 +114,7 @@ test = [
     "pytest-html==4.2.0",
     "pytest-mock==3.17.0",
     "pytest-cov==7.1.0",
-    "pytest-httpx==0.36.2",
+    "pytest-httpx==1.0.0",
     "pytest-asyncio==1.5.0",
     "polyfactory==3.5.0",
     "pytz==2026.6",
@@ -166,7 +170,6 @@ ignore = [
     "A002", # builtin-argument-shadowing (common in API: type, id, format, etc.)
     "A005", # stdlib-module-shadowing (Module `types` shadows a Python standard-library module)
     "B008", # function-call-in-default-argument (Pydantic Field() defaults)
-    "UP042", # BotCommandScopeType inherits from both `str` and `enum.Enum` (intentional)
     "B024", # KeyboardBuilder is an abstract base class, but it has no abstract methods or properties
     "PLC0415", # import-outside-top-level (needed for circular imports)
     "PLC1901", # compare-to-empty-string (sometimes more explicit is better)

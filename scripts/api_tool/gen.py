@@ -491,7 +491,7 @@ class Generator:
         if m:
             return f"list[{m.group(1)}]"
         m = re.search(
-            r"[Rr]eturns a :class:`litegram\.types\.[a-z_0-9]+\.([A-Za-z0-9]+)`",
+            r"[Rr]eturns (?:[^.]*?in the form of )?a :class:`litegram\.types\.[a-z_0-9]+\.([A-Za-z0-9]+)`",
             desc,
         )
         if m:
@@ -523,8 +523,8 @@ class Generator:
         desc = "\n    ".join(desc_lines)
         return (
             "from __future__ import annotations\n\n"
-            "from enum import Enum\n\n\n"
-            f"class {family.enum_name}(str, Enum):\n"
+            "from enum import StrEnum\n\n\n"
+            f"class {family.enum_name}(StrEnum):\n"
             f'    """\n'
             f"    {desc}\n"
             f'    """\n\n'

@@ -65,3 +65,9 @@ msgid ""
 msgstr ""
 "*Необязательно*. :code:`True`, если доступ предоставлен при добавлении бота в"
 " меню вложений или боковое меню"
+
+msgid "This object represents a service message about a user allowing a bot to write messages after adding it to the attachment menu, launching a Web App from a link, or accepting an explicit request from a Web App sent by the method `requestWriteAccess <https://core.telegram.org/bots/webapps#initializing-mini-apps>`_, or about a user being invited to the private chat with the bot by the owner of the bot."
+msgstr "Сервисное сообщение о том, что пользователь разрешил боту отправлять сообщения через меню вложений, запуск мини-приложения или запрос ``requestWriteAccess``. Также приходит при приглашении пользователя в личный чат владельцем бота."
+
+msgid "*Optional*. The owner of the bot, if the access was granted when the owner invited the user to the private chat with the bot. Bot owners can invite up to 10 users at once by pressing the link :code:`https://t.me/botinvite/<bot_username>`."
+msgstr "*Необязательно*. Владелец бота, пригласивший пользователя в личный чат. По ссылке :code:`https://t.me/botinvite/<bot_username>` можно пригласить до 10 пользователей за раз."

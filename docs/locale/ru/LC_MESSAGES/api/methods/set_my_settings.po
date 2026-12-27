@@ -1,0 +1,64 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "setMySettings"
+msgstr "setMySettings"
+
+msgid "Use this method to change the settings of the bot. Settings that aren't specified remain unchanged. Returns :code:`True` on success."
+msgstr "Изменяет настройки бота. Неуказанные настройки остаются прежними. При успехе возвращает :code:`True`."
+
+msgid "Source: https://core.telegram.org/bots/api#setmysettings"
+msgstr "Источник https://core.telegram.org/bots/api#setmysettings"
+
+msgid "Pass :code:`True` to enable `inline mode <https://core.telegram.org/bots/api#inline-mode>`_ for the bot or :code:`False` to disable it"
+msgstr "Передайте :code:`True`, чтобы включить встроенный режим, или :code:`False`, чтобы отключить его."
+
+msgid "New placeholder for inline queries, which is shown in the input field after the bot's username. Pass an empty string to use the default placeholder."
+msgstr "Подсказка после имени бота в строке ввода встроенного запроса. Для стандартного текста передайте пустую строку."
+
+msgid "Pass :code:`True` to request the location of the user with every inline query to the bot or :code:`False` to stop requesting it"
+msgstr "При :code:`True` бот запрашивает местоположение пользователя при каждом встроенном запросе."
+
+msgid "Denominator of the share of `chosen inline results <https://core.telegram.org/bots/api#choseninlineresult>`_ received by the bot; the bot receives 1 out of *inline_feedback_share_denominator* chosen results. Must be one of 1, 10, 100, or 1000. Pass 0 to stop receiving chosen inline results."
+msgstr "Знаменатель доли выбранных результатов, о которых бот получит уведомление. Допустимы 1, 10, 100 или 1000. Ноль отключает уведомления."
+
+msgid "Pass :code:`True` to allow adding the bot to groups or :code:`False` to disallow it"
+msgstr "При :code:`True` бота можно добавлять в группы."
+
+msgid "Pass :code:`True` to disable `privacy mode <https://core.telegram.org/bots/features#privacy-mode>`_ for the bot or :code:`False` to enable it"
+msgstr "При :code:`True` отключается режим конфиденциальности в группах."
+
+msgid "Pass :code:`True` to allow connecting the bot to user accounts to manage them or :code:`False` to disallow it"
+msgstr "При :code:`True` пользователи могут подключать бота для управления аккаунтом."
+
+msgid "Pass :code:`True` to allow creating other bots that will be controlled by the bot or :code:`False` to disallow it"
+msgstr "При :code:`True` можно создавать других ботов под управлением этого бота."
+
+msgid "Pass :code:`True` to allow guest queries to the bot from chats it isn't a member of or :code:`False` to disallow them"
+msgstr "При :code:`True` бот может получать гостевые запросы из чатов, в которых он не состоит."
+
+msgid "Pass :code:`True` to allow assigning the bot to process join request queries or :code:`False` to disallow it"
+msgstr "При :code:`True` боту можно поручить обработку заявок на вступление в чат."
+
+msgid "Pass :code:`True` to enable forum topic mode in private chats with the bot or :code:`False` to disable it"
+msgstr "При :code:`True` в личных чатах с ботом включается режим тем."
+
+msgid "Pass :code:`True` to allow users to create and delete topics in private chats with the bot or :code:`False` to disallow it"
+msgstr "При :code:`True` пользователи могут создавать и удалять темы в личных чатах с ботом."
+
+msgid "Pass :code:`True` to show topics in private chats with the bot in a sidebar or :code:`False` to stop showing them in a sidebar"
+msgstr "При :code:`True` темы в личных чатах с ботом отображаются на боковой панели."
+
+msgid "Pass :code:`True` to allow the bot to communicate with other bots in groups, private chats, and through business accounts or :code:`False` to disallow it"
+msgstr "При :code:`True` бот может общаться с другими ботами в группах, личных чатах и через бизнес-аккаунты."
+
+msgid "Mode in which the bot receives `callback queries <https://core.telegram.org/bots/api#callbackquery>`_ from buttons in messages sent by the bot. Must be one of 'default' (the field *message* is always used and contains an :class:`litegram.types.inaccessible_message.InaccessibleMessage` if the message is inaccessible to the bot), 'auto' (the field *inline_message_id* is used instead of the field *message* if the message is inaccessible to the bot; the field *message* can still contain an inaccessible message if the message has just been deleted), or 'inline' (the field *inline_message_id* is always used instead of the field *message*)."
+msgstr "Режим получения запросов от кнопок. В режиме ``default`` приходит поле ``message``, в режиме ``inline`` всегда приходит ``inline_message_id``. В режиме ``auto`` для недоступных сообщений используется идентификатор, но сразу после удаления ещё может прийти объект :class:`litegram.types.inaccessible_message.InaccessibleMessage`."
+
+msgid "Usage"
+msgstr "Применение"
+
+msgid "The result is a boolean. Unspecified settings keep their current values."
+msgstr "Метод возвращает логическое значение. Неуказанные настройки остаются прежними."

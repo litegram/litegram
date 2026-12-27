@@ -145,8 +145,9 @@ class Command(Filter):
 
     async def validate_mention(self, bot: Bot, command: CommandObject) -> None:
         if command.mention and not self.ignore_mention:
-            me = await bot.me()
-            if me.username and command.mention.lower() != me.username.lower():
+            mention = command.mention.casefold()
+            names = await bot.usernames()
+            if names and not any(mention == name.casefold() for name in names):
                 msg = "Mention did not match"
                 raise CommandException(msg)
 

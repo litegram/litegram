@@ -105,10 +105,11 @@ class HttpxSession(BaseSession):
             else:
                 response = await client.post(url, data=data, timeout=request_timeout)
             raw_result = response.text
-        except httpx.TimeoutException as e:
-            raise TelegramNetworkError(method=method, message="Request timeout error") from e
+        except httpx.TimeoutException:
+            raise TelegramNetworkError(method=method, message="Request timeout error") from None
         except httpx.RequestError as e:
-            raise TelegramNetworkError(method=method, message=f"{type(e).__name__}: {e}") from e
+            detail = str(e).replace(bot.token, f"{bot.id}:***")
+            raise TelegramNetworkError(method=method, message=f"{type(e).__name__}: {detail}") from None
 
         checked_response = self.check_response(
             bot=bot,

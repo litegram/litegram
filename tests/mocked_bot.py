@@ -6,9 +6,10 @@ from typing import TYPE_CHECKING, Any
 from litegram import Bot
 from litegram.client.session.base import BaseSession
 from litegram.methods.base import Response
+from litegram.test import bot_profile
 
 # Removed TelegramType import
-from litegram.types import UNSET_PARSE_MODE, ResponseParameters, User
+from litegram.types import UNSET_PARSE_MODE, ResponseParameters
 
 if TYPE_CHECKING:
     from collections.abc import AsyncGenerator
@@ -67,14 +68,7 @@ class MockedBot(Bot):
 
     def __init__(self, **kwargs):
         super().__init__(kwargs.pop("token", "42:TEST"), session=MockedSession(), **kwargs)
-        self._me = User(
-            id=self.id,
-            is_bot=True,
-            first_name="FirstName",
-            last_name="LastName",
-            username="tbot",
-            language_code="ru-RU",
-        )
+        self._me = bot_profile(id=self.id, first_name="FirstName", username="tbot")
 
     def add_result_for[T](
         self,

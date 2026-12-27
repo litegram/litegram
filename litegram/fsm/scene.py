@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import inspect
+import warnings
 from collections import defaultdict
 from dataclasses import dataclass, replace
 from enum import Enum, auto
@@ -907,6 +908,12 @@ class ObserverMarker:
         )
 
     def enter(self, *filters: CallbackType) -> ObserverDecorator:
+        if filters:
+            warnings.warn(
+                "Scene entry filters are ignored. Apply filters to the handler that enters the scene.",
+                DeprecationWarning,
+                stacklevel=2,
+            )
         return ObserverDecorator(self.name, filters, action=SceneAction.enter)
 
     def leave(self) -> ObserverDecorator:

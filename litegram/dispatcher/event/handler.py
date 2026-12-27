@@ -6,7 +6,6 @@ import sys
 import warnings
 from collections.abc import Callable
 from dataclasses import dataclass, field
-from functools import partial
 from typing import Any
 
 from litegram.dispatcher.flags import extract_flags_from_object
@@ -30,6 +29,7 @@ class CallableObject:
     awaitable: bool = field(init=False)
     params: set[str] = field(init=False)
     varkw: bool = field(init=False)
+    positional: tuple[str, ...] = field(init=False, default=())
 
     def __post_init__(self) -> None:
         callback = inspect.unwrap(self.callback)
@@ -62,6 +62,9 @@ class CallableObject:
                 params.add(p.name)
             elif p.kind == inspect.Parameter.VAR_KEYWORD:
                 varkw = True
+        self.positional = tuple(
+            p.name for p in signature.parameters.values() if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)
+        )
         self.params = params
         self.varkw = varkw
 
@@ -72,10 +75,13 @@ class CallableObject:
         return {k: kwargs[k] for k in self.params if k in kwargs}
 
     async def call(self, *args: Any, **kwargs: Any) -> Any:
-        wrapped = partial(self.callback, *args, **self._prepare_kwargs(kwargs))
+        # A filter may inject a key with the same name as a positional event.
+        for name in self.positional[: len(args)]:
+            kwargs.pop(name, None)
+        prepared = self._prepare_kwargs(kwargs)
         if self.awaitable:
-            return await wrapped()
-        return await asyncio.to_thread(wrapped)
+            return await self.callback(*args, **prepared)
+        return await asyncio.to_thread(self.callback, *args, **prepared)
 
 
 @dataclass
@@ -93,6 +99,14 @@ class FilterObject(CallableObject):
 
         if isinstance(self.callback, Filter):
             self.awaitable = True
+
+    async def call(self, *args: Any, **kwargs: Any) -> Any:
+        result = await super().call(*args, **kwargs)
+        if inspect.isawaitable(result):
+            if inspect.iscoroutine(result):
+                result.close()
+            raise TypeError("Filter returned an awaitable instead of a result. Use async def and await the check.")
+        return result
 
 
 @dataclass

@@ -38,6 +38,7 @@ class _AndFilter(_LogicFilter):
                 return False
             if isinstance(result, dict):
                 final_result.update(result)
+                kwargs.update(result)
 
         if final_result:
             return final_result

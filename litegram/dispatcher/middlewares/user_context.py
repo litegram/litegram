@@ -29,6 +29,8 @@ class EventContext:
     user: User | None = None
     thread_id: int | None = None
     business_connection_id: str | None = None
+    sender_chat: Chat | None = None
+    is_guest: bool = False
 
     @property
     def user_id(self) -> int | None:
@@ -70,12 +72,14 @@ class UserContextMiddleware(BaseMiddleware):
             return EventContext(
                 chat=event.message.chat,
                 user=event.message.from_user,
+                sender_chat=event.message.sender_chat,
                 thread_id=(event.message.message_thread_id if event.message.is_topic_message else None),
             )
         if event.edited_message:
             return EventContext(
                 chat=event.edited_message.chat,
                 user=event.edited_message.from_user,
+                sender_chat=event.edited_message.sender_chat,
                 thread_id=(event.edited_message.message_thread_id if event.edited_message.is_topic_message else None),
             )
         if event.channel_post:
@@ -159,6 +163,7 @@ class UserContextMiddleware(BaseMiddleware):
             return EventContext(
                 chat=event.business_message.chat,
                 user=event.business_message.from_user,
+                sender_chat=event.business_message.sender_chat,
                 thread_id=(event.business_message.message_thread_id if event.business_message.is_topic_message else None),
                 business_connection_id=event.business_message.business_connection_id,
             )
@@ -166,13 +171,19 @@ class UserContextMiddleware(BaseMiddleware):
             return EventContext(
                 chat=event.edited_business_message.chat,
                 user=event.edited_business_message.from_user,
+                sender_chat=event.edited_business_message.sender_chat,
                 thread_id=(
                     event.edited_business_message.message_thread_id if event.edited_business_message.is_topic_message else None
                 ),
                 business_connection_id=event.edited_business_message.business_connection_id,
             )
         if guest := event.guest_message:
-            return EventContext(chat=guest.chat, user=guest.from_user)
+            return EventContext(
+                chat=guest.chat,
+                user=guest.from_user,
+                is_guest=True,
+                thread_id=guest.message_thread_id if guest.is_topic_message else None,
+            )
         if query := event.widget_query:
             return EventContext(chat=query.chat, user=query.from_user)
         if shared_query := event.shared_widget_query:

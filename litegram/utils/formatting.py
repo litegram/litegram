@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import textwrap
 from collections.abc import Generator, Iterable, Iterator
+from datetime import datetime
 from typing import Any, ClassVar, Self
 
 from litegram.enums import MessageEntityType
@@ -385,6 +386,22 @@ class PhoneNumber(Text):
     type = MessageEntityType.PHONE_NUMBER
 
 
+class BankCardNumber(Text):
+    type = MessageEntityType.BANK_CARD_NUMBER
+
+
+class TonAddress(Text):
+    type = MessageEntityType.TON_ADDRESS
+
+
+class DateTime(Text):
+    type = MessageEntityType.DATE_TIME
+
+    def __init__(self, *body: NodeType, unix_time: int | datetime, date_time_format: str | None = None, **params: Any) -> None:
+        timestamp = int(unix_time.timestamp()) if isinstance(unix_time, datetime) else unix_time
+        super().__init__(*body, unix_time=timestamp, date_time_format=date_time_format, **params)
+
+
 class Bold(Text):
     """
     Bold element.
@@ -537,6 +554,9 @@ NODE_TYPES: dict[str | None, type[Text]] = {
     Url.type: Url,
     Email.type: Email,
     PhoneNumber.type: PhoneNumber,
+    BankCardNumber.type: BankCardNumber,
+    TonAddress.type: TonAddress,
+    DateTime.type: DateTime,
     Bold.type: Bold,
     Italic.type: Italic,
     Underline.type: Underline,

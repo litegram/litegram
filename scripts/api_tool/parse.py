@@ -16,6 +16,7 @@ import json
 import re
 import urllib.parse
 import urllib.request
+from html import escape
 from pathlib import Path
 from typing import Any
 
@@ -133,10 +134,10 @@ def parse_table(table_html: str) -> tuple[list[str], list[list[str]]]:
 def _cell_html(node: _Node | str) -> list[str]:
     """Serialize a cell node back to compact HTML."""
     if isinstance(node, str):
-        return [node]
+        return [escape(node, quote=False)]
     if node.tag == "br":
         return [f"<{node.tag}>"]
-    attrs = "".join(f' {k}="{v}"' for k, v in node.attrs.items() if k != "#root")
+    attrs = "".join(f' {k}="{escape(v)}"' for k, v in node.attrs.items() if k != "#root")
     inner = "".join("".join(_cell_html(c)) for c in node.children)
     if not inner and node.tag == "img":
         return [f"<{node.tag}{attrs}/>"]
@@ -261,8 +262,7 @@ def write_schema(schema: dict[str, Any], out_dir: Path) -> None:
     )
     for group in schema["items"]:
         for child in group["children"]:
-            category = child.get("category", "type")
-            cache_dir = out_dir / f"{category}s"
+            cache_dir = out_dir / child["category"]
             obj_dir = cache_dir / child["name"]
             obj_dir.mkdir(parents=True, exist_ok=True)
             entity = {

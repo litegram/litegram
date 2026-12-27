@@ -25,7 +25,7 @@ class RichMessageButton(TelegramObject):
     style: str | None = None
     """*Optional*. Style of the button. Must be one of 'danger', 'success', 'primary', or 'link' (the button is shown as a regular link without borders). Apps may use theme-specific colors for the button background and text based on the style. The style 'link' is allowed only for callback buttons."""
     url: str | None = None
-    """*Optional*. HTTP or tg:// URL to be opened when the button is pressed. Links :code:`tg://user?id=` can be used to mention a user by their identifier without using a username, if this is allowed by their privacy settings."""
+    """*Optional*. HTTP or tg:// URL to be opened when the button is pressed. Links :code:`tg://user?id=<user_id>` can be used to mention a user by their identifier without using a username, if this is allowed by their privacy settings."""
     callback_data: str | None = None
     """*Optional*. Data to be sent in a `callback query <https://core.telegram.org/bots/api#callbackquery>`_ to the bot when the button is pressed, 1-64 bytes"""
     web_app: WebAppInfo | None = None

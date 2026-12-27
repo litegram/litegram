@@ -19,7 +19,7 @@ class MyIntEnum(Enum):
     FOO = auto()
 
 
-class MyStringEnum(str, Enum):
+class MyStringEnum(str, Enum):  # noqa: UP042 — cover legacy user-defined enums
     FOO = "FOO"
 
 

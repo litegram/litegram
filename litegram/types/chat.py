@@ -27,6 +27,7 @@ if TYPE_CHECKING:
         SendChatAction,
         SetChatAdministratorCustomTitle,
         SetChatDescription,
+        SetChatMemberTag,
         SetChatPermissions,
         SetChatPhoto,
         SetChatStickerSet,
@@ -444,6 +445,7 @@ class Chat(TelegramObject):
 
     def get_administrators(
         self,
+        return_bots: bool | None = None,
         **kwargs: Any,
     ) -> GetChatAdministrators:
         """
@@ -452,10 +454,11 @@ class Chat(TelegramObject):
 
         - :code:`chat_id`
 
-        Use this method to get a list of administrators in a chat, which aren't bots. Returns an Array of :class:`litegram.types.chat_member.ChatMember` objects.
+        Use this method to get a list of administrators in a chat. Returns an Array of :class:`litegram.types.chat_member.ChatMember` objects.
 
         Source: https://core.telegram.org/bots/api#getchatadministrators
 
+        :param return_bots: Include administrators that are bots.
         :return: instance of method :class:`litegram.methods.get_chat_administrators.GetChatAdministrators`
         """
         # DO NOT EDIT MANUALLY!!!
@@ -465,6 +468,7 @@ class Chat(TelegramObject):
 
         return GetChatAdministrators(
             chat_id=self.id,
+            return_bots=return_bots,
             **kwargs,
         ).as_(self._bot)
 
@@ -1004,6 +1008,8 @@ class Chat(TelegramObject):
         can_pin_messages: bool | None = None,
         can_manage_topics: bool | None = None,
         can_manage_direct_messages: bool | None = None,
+        can_manage_tags: bool | None = None,
+        can_send_welcome_messages: bool | None = None,
         **kwargs: Any,
     ) -> PromoteChatMember:
         """
@@ -1033,6 +1039,8 @@ class Chat(TelegramObject):
         :param can_pin_messages: Pass :code:`True` if the administrator can pin messages; for supergroups only
         :param can_manage_topics: Pass :code:`True` if the user is allowed to create, rename, close, and reopen forum topics; for supergroups only
         :param can_manage_direct_messages: Pass :code:`True` if the administrator can manage direct messages within the channel and decline suggested posts; for channels only
+        :param can_manage_tags: Allow editing the tags of regular members.
+        :param can_send_welcome_messages: Allow managing or sending welcome messages.
         :return: instance of method :class:`litegram.methods.promote_chat_member.PromoteChatMember`
         """
         # DO NOT EDIT MANUALLY!!!
@@ -1059,6 +1067,8 @@ class Chat(TelegramObject):
             can_pin_messages=can_pin_messages,
             can_manage_topics=can_manage_topics,
             can_manage_direct_messages=can_manage_direct_messages,
+            can_manage_tags=can_manage_tags,
+            can_send_welcome_messages=can_send_welcome_messages,
             **kwargs,
         ).as_(self._bot)
 
@@ -1305,3 +1315,8 @@ class Chat(TelegramObject):
             chat_id=self.id,
             **kwargs,
         ).as_(self._bot)
+
+    def set_member_tag(self, user_id: int, tag: str | None = None, **kwargs: Any) -> SetChatMemberTag:
+        from ..methods import SetChatMemberTag
+
+        return SetChatMemberTag(chat_id=self.id, user_id=user_id, tag=tag, **kwargs).as_(self._bot)

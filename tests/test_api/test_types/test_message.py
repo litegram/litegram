@@ -24,12 +24,14 @@ from litegram.methods import (
     SendDocument,
     SendGame,
     SendInvoice,
+    SendLivePhoto,
     SendLocation,
     SendMediaGroup,
     SendMessage,
     SendPaidMedia,
     SendPhoto,
     SendPoll,
+    SendRichMessage,
     SendSticker,
     SendVenue,
     SendVideo,
@@ -832,7 +834,35 @@ TEST_MESSAGE_SUGGESTED_POST_REFUNDED = Message(
     suggested_post_refunded=SuggestedPostRefunded(reason="post_deleted"),
 )
 
+NEW_CONTENT = {
+    ContentType.WIDGET: {"html": "<p>widget</p>"},
+    ContentType.RICH_MESSAGE: {"blocks": [{"type": "paragraph", "text": "hello"}]},
+    ContentType.LIVE_PHOTO: {
+        "file_id": "video",
+        "file_unique_id": "v",
+        "width": 10,
+        "height": 10,
+        "duration": 2,
+        "photo": [{"file_id": "photo", "file_unique_id": "p", "width": 10, "height": 10}],
+    },
+    ContentType.CHAT_OWNER_LEFT: {},
+    ContentType.CHAT_OWNER_CHANGED: {"new_owner": TEST_MESSAGE_TEXT.from_user},
+    ContentType.COMMUNITY_CHAT_ADDED: {"community": {"id": 1, "name": "Community"}},
+    ContentType.COMMUNITY_CHAT_JOINED: {"community": {"id": 1, "name": "Community"}},
+    ContentType.COMMUNITY_CHAT_REMOVED: {},
+    ContentType.MANAGED_BOT_CREATED: {"bot": {"is_bot": True, "id": 2, "first_name": "Bot"}},
+    ContentType.PAID_MESSAGES_WAIVED: {},
+    ContentType.POLL_OPTION_ADDED: {"option_persistent_id": "a", "option_text": "A"},
+    ContentType.POLL_OPTION_DELETED: {"option_persistent_id": "a", "option_text": "A"},
+    ContentType.TON_WALLET_TRANSFER: {"transaction_id": "t", "peer_address": "address", "amount": "1"},
+}
+NEW_MESSAGES = {
+    kind: Message.model_validate({"message_id": 1, "date": 123, "chat": TEST_MESSAGE_TEXT.chat, kind.value: payload})
+    for kind, payload in NEW_CONTENT.items()
+}
+
 MESSAGES_AND_CONTENT_TYPES = [
+    *[(message, kind) for kind, message in NEW_MESSAGES.items()],
     [TEST_MESSAGE_TEXT, ContentType.TEXT],
     [TEST_MESSAGE_AUDIO, ContentType.AUDIO],
     [TEST_MESSAGE_ANIMATION, ContentType.ANIMATION],
@@ -913,6 +943,10 @@ MESSAGES_AND_CONTENT_TYPES = [
 
 
 MESSAGES_AND_COPY_METHODS = [
+    *[
+        (message, {ContentType.LIVE_PHOTO: SendLivePhoto, ContentType.RICH_MESSAGE: SendRichMessage}.get(kind))
+        for kind, message in NEW_MESSAGES.items()
+    ],
     [TEST_MESSAGE_TEXT, SendMessage],
     [TEST_MESSAGE_AUDIO, SendAudio],
     [TEST_MESSAGE_ANIMATION, SendAnimation],

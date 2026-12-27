@@ -1,28 +1,46 @@
 from __future__ import annotations
 
-import asyncio
 import secrets
-import warnings
 from abc import ABC, abstractmethod
-from typing import TYPE_CHECKING, Any, cast
+from typing import TYPE_CHECKING, Any
 
 from litestar import Request, Response, post
 from litestar.background_tasks import BackgroundTask
 from litestar.di import NamedDependency  # noqa: TC002 — Litestar resolves annotations at runtime
 from litestar.exceptions import HTTPException
 from litestar.params import JSONBody  # noqa: TC002 — Litestar resolves annotations at runtime
-from litestar.status_codes import HTTP_401_UNAUTHORIZED, HTTP_404_NOT_FOUND
+from litestar.status_codes import HTTP_401_UNAUTHORIZED, HTTP_403_FORBIDDEN, HTTP_404_NOT_FOUND
 
 from litegram import Bot, Dispatcher
+from litegram.methods import TelegramMethod
 from litegram.types import Update
 
 if TYPE_CHECKING:
-    # Removed TelegramType import
     from collections.abc import Iterable
 
-    from litegram.methods import TelegramMethod
+    from litestar import Litestar
 
-    pass
+    from .security import IPFilter
+
+
+def setup_application(app: Litestar, dispatcher: Dispatcher, **data: Any) -> None:
+    """Connect dispatcher startup and shutdown to a Litestar application's lifecycle."""
+
+    async def startup() -> None:
+        await dispatcher.emit_startup(**{**dispatcher.workflow_data, **data, "dispatcher": dispatcher, "app": app})
+
+    async def shutdown() -> None:
+        await dispatcher.emit_shutdown(**{**dispatcher.workflow_data, **data, "dispatcher": dispatcher, "app": app})
+
+    app.on_startup.append(startup)
+    app.on_shutdown.append(shutdown)
+
+
+async def _background_update(dispatcher: Dispatcher, bot: Bot, update: Update | dict[str, Any], **kwargs: Any) -> None:
+    feed = dispatcher.feed_update if isinstance(update, Update) else dispatcher.feed_raw_update
+    result = await feed(bot=bot, update=update, **kwargs)
+    if isinstance(result, TelegramMethod):
+        await dispatcher.silent_call_request(bot=bot, result=result)
 
 
 class BaseRequestHandler(ABC):
@@ -36,6 +54,27 @@ class BaseRequestHandler(ABC):
         self.handle_in_background = handle_in_background
         self.data = data
 
+    def register(self, app: Litestar, path: str, *, ip_filter: IPFilter | None = None) -> None:
+        """Register a POST route and close its bot sessions on shutdown.
+
+        The optional IP filter checks the immediate peer. Configure trusted
+        proxy handling at the ASGI server when running behind a reverse proxy.
+        """
+
+        @post(path, status_code=200)
+        async def receive(request: Request) -> Any:
+            if ip_filter is not None:
+                try:
+                    allowed = request.client is not None and ip_filter.check(request.client.host)
+                except ValueError:
+                    allowed = False
+                if not allowed:
+                    return Response(content="Forbidden", status_code=HTTP_403_FORBIDDEN)
+            return await self.handle(request)
+
+        app.register(receive)
+        app.on_shutdown.append(self.close)
+
     @abstractmethod
     async def close(self) -> None:
         pass
@@ -48,7 +87,7 @@ class BaseRequestHandler(ABC):
     def verify_secret(self, telegram_secret_token: str, bot: Bot) -> bool:
         pass
 
-    async def _handle_request(self, bot: Bot, update: Update) -> Any:
+    async def _handle_request(self, bot: Bot, update: Update | dict[str, Any]) -> Any:
         result: TelegramMethod[Any] | None = await self.dispatcher.feed_webhook_update(
             bot,
             update,
@@ -72,24 +111,20 @@ class BaseRequestHandler(ABC):
         if not self.verify_secret(request.headers.get("X-Telegram-Bot-Api-Secret-Token", ""), bot):
             return Response(content="Unauthorized", status_code=HTTP_401_UNAUTHORIZED)
 
-        # In Litestar we can let the route handler take the Update object directly.
-        # But for BaseRequestHandler which is often used as a standalone callable,
-        # we still support manual parsing.
         update_data = await request.json()
-        update = Update.model_validate(update_data, context={"bot": bot})
-
         if self.handle_in_background:
             return Response(
                 content={},
                 background=BackgroundTask(
-                    self.dispatcher.feed_raw_update,
+                    _background_update,
+                    dispatcher=self.dispatcher,
                     bot=bot,
                     update=update_data,
                     **self.data,
                 ),
             )
 
-        return await self._handle_request(bot=bot, update=update)
+        return await self._handle_request(bot=bot, update=update_data)
 
     __call__ = handle
 
@@ -181,17 +216,12 @@ async def webhook_handler(
         if not token or not secrets.compare_digest(token, secret_token):
             return Response(content="Unauthorized", status_code=HTTP_401_UNAUTHORIZED)
 
-    if isinstance(data, dict):
-        data = Update.model_validate(data, context={"bot": bot})
-    else:
-        # Re-mount bot to update context
-        data._bot = bot
-
     if kwargs.get("handle_in_background", False):
         return Response(
             content={},
             background=BackgroundTask(
-                dispatcher.feed_update,
+                _background_update,
+                dispatcher=dispatcher,
                 bot=bot,
                 update=data,
             ),

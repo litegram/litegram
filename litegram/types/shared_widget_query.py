@@ -7,6 +7,7 @@ from pydantic import Field
 from .base import TelegramObject
 
 if TYPE_CHECKING:
+    from ..methods import AnswerWidgetQuery
     from .user import User
     from .widget_query_type_union import WidgetQueryTypeUnion
 
@@ -48,3 +49,8 @@ class SharedWidgetQuery(TelegramObject):
             # Is needed only for type checking and IDE support without any additional plugins
 
             super().__init__(id=id, from_user=from_user, type=type, data=data, widget_id=widget_id, **__pydantic_kwargs)
+
+    def answer(self, data: str | None = None, **kwargs: Any) -> AnswerWidgetQuery:
+        from ..methods import AnswerWidgetQuery
+
+        return AnswerWidgetQuery(widget_query_id=self.id, data=data, **kwargs).as_(self._bot)

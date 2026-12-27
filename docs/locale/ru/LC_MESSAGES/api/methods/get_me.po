@@ -21,15 +21,15 @@ msgid "getMe"
 msgstr ""
 
 #: ../../api/methods/get_me.rst:5
-msgid "Returns: :obj:`User`"
-msgstr ""
+msgid "Returns: :obj:`BotFullInfo`"
+msgstr "Возвращает :obj:`BotFullInfo`"
 
 #: litegram.methods.get_me.GetMe:1 of
 msgid ""
 "A simple method for testing your bot's authentication token. Requires no "
-"parameters. Returns basic information about the bot in form of a "
-":class:`litegram.types.user.User` object."
-msgstr ""
+"parameters. Returns information about the bot in the form of a "
+":class:`litegram.types.bot_full_info.BotFullInfo` object."
+msgstr "Проверяет токен бота без дополнительных параметров и возвращает сведения о боте в объекте :class:`litegram.types.bot_full_info.BotFullInfo`."
 
 #: litegram.methods.get_me.GetMe:3 of
 msgid "Source: https://core.telegram.org/bots/api#getme"

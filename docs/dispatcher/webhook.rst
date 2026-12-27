@@ -17,29 +17,17 @@ Before start i'll recommend you to read `official Telegram's documentation about
 
 After you read it, you can start to read this section.
 
-Generally to use webhook with litegram you should use any async web framework.
-By out of the box litegram has an httpx integration, so we'll use it.
+Litestar integration
+====================
 
-.. note::
+Use ``setup_application(app, dispatcher, bot=bot)`` to connect startup and shutdown hooks.
+Call ``handler.register(app, "/webhook")`` to register a POST endpoint and close its session on shutdown.
 
-    You can use any async web framework you want, but you should write your own integration if you don't use httpx.
-
-
-httpx integration
-===================
-
-Out of the box litegram has httpx integration, so you can use it.
-
-Here is available few ways to do it using different implementations of the webhook controller:
-
-- :class:`litegram.webhook.litestar_server.BaseRequestHandler` - Abstract class for httpx webhook controller
-- :class:`litegram.webhook.litestar_server.SimpleRequestHandler`  - Simple webhook controller, uses single Bot instance
-- :class:`litegram.webhook.litestar_server.TokenBasedRequestHandler`  - Token based webhook controller, uses multiple Bot instances and tokens
-
-You can use it as is or inherit from it and override some methods.
+Use a ``SimpleRequestHandler`` for a single bot. A ``TokenBasedRequestHandler`` supports
+multiple bots and rejects tokens outside the configured allowlist.
 
 .. autoclass:: litegram.webhook.litestar_server.BaseRequestHandler
-    :members: __init__, close, resolve_bot, verify_secret, handle
+    :members: __init__, close, resolve_bot, verify_secret, handle, register
 
 .. autoclass:: litegram.webhook.litestar_server.SimpleRequestHandler
     :members: __init__, close, resolve_bot, verify_secret, handle
@@ -60,11 +48,8 @@ When you set webhook, you can specify a secret token and then use it to verify i
 Using IP filtering
 ~~~~~~~~~~~~~~~~~~
 
-You can specify a list of IP addresses from which you expect incoming requests, and then use it to verify incoming requests.
-
-It can be acy using firewall rules or nginx configuration or middleware on application level.
-
-So, litegram has an implementation of the IP filtering for Litestar.
+Pass ``ip_filter=IPFilter.default()`` to ``register`` to check the ASGI peer address.
+Behind a proxy, configure trusted proxies in the ASGI server or apply the allowlist at the proxy.
 
 .. autoclass:: litegram.webhook.security.IPFilter
     :members: __init__, allow, allow_ip, default, check
@@ -75,11 +60,11 @@ Examples
 Behind reverse proxy
 ~~~~~~~~~~~~~~~~~~~~
 
-In this example we'll use httpx as web framework and nginx as reverse proxy.
+In this example we'll use Litestar as web framework and nginx as reverse proxy.
 
 .. literalinclude:: ../../examples/echo_bot_webhook.py
 
-When you use nginx as reverse proxy, you should set `proxy_pass` to your httpx server address.
+When you use nginx as reverse proxy, you should set `proxy_pass` to your Litestar server address.
 
 .. code-block:: nginx
 
@@ -95,7 +80,7 @@ When you use nginx as reverse proxy, you should set `proxy_pass` to your httpx s
 Without reverse proxy (not recommended)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-In case without using reverse proxy, you can use httpx's ssl context.
+Configure TLS directly in Uvicorn using the certificate and key files.
 
 Also this example contains usage with self-signed certificate.
 

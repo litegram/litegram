@@ -27,7 +27,7 @@ msgstr "InputRichBlockExpandableBlockQuotation"
 #: of
 msgid ""
 "A block quotation, corresponding to the HTML tag :code:`<blockquote>` "
-"with custom attribute :code:`\"expandable\"`."
+"with the custom attribute :code:`\"expandable\"`."
 msgstr ""
 "Блочная цитата; соответствует HTML-тегу :code:`<blockquote>` с "
 "пользовательским атрибутом :code:`\"expandable\"`."

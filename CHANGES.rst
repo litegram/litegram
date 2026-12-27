@@ -16,6 +16,26 @@ Changelog
 
 .. towncrier release notes start
 
+1.4.0 (2026-12-27)
+===================
+
+Features
+--------
+
+- Add the experimental ``litegram.test`` in-memory session, dispatcher testing environment and opt-in pytest fixtures. Add shortcuts for rich and ephemeral messages, guest queries, join requests and widgets, plus optional FSM keys based on the sender chat.
+
+- Support Telegram Bot API 10.5. Both ``get_me()`` and ``me()`` return ``BotFullInfo``. Configure the bot with ``set_my_settings()`` and list its active names with ``usernames()``. Expandable quotations now use ``blocks`` in place of ``text``.
+
+Bugfixes
+--------
+
+- Enforce update filters, propagate data through ``and_f``, reject unawaited filter results and ambiguous callback data, and warn about ignored scene entry filters. Handle invalid webhook updates through error handlers. Dispatch background replies and redact bot tokens from HTTP error messages.
+
+Misc
+----
+
+- Refresh dependencies, render enum values directly, share type resolution during import and validate nested rich blocks by their type discriminator.
+
 1.3.0 (2026-11-21)
 ===================
 

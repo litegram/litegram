@@ -18,7 +18,7 @@ class RichBlockCaption(TelegramObject):
     text: RichTextUnion
     """Block caption"""
     credit: RichTextUnion | None = None
-    """*Optional*. Block credit which corresponds to the HTML tag"""
+    """*Optional*. Block credit which corresponds to the HTML tag <cite>"""
 
     if TYPE_CHECKING:
         # DO NOT EDIT MANUALLY!!!

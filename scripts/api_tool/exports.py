@@ -39,7 +39,6 @@ def _merge_name_imports(text: str, wanted: dict[str, str]) -> str:  # noqa: PLR0
             continue
         merged = sorted(present_names | set(add))
         text = text.replace(m.group(0), f"from .{module} import " + ", ".join(merged), 1)
-    present_modules = set(single_re.findall.__self__ if False else [])  # noqa: F841
     existing_single = {m.group(1): m.group(2) for m in single_re.finditer(text)}
     paren_modules = {m.group(1) for m in paren_re.finditer(text)}
 

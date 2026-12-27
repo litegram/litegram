@@ -7,11 +7,11 @@ from typing import (
     TYPE_CHECKING,
     Any,
     BinaryIO,
-    TypeVar,
     cast,
 )
 
 import aiofiles
+import httpx
 
 from litegram.utils.token import extract_bot_id, validate_token
 
@@ -184,6 +184,7 @@ from ..methods import (
     SetMyDescription,
     SetMyName,
     SetMyProfilePhoto,
+    SetMySettings,
     SetMyShortDescription,
     SetPassportDataErrors,
     SetStickerEmojiList,
@@ -224,6 +225,7 @@ if TYPE_CHECKING:
         BotCommand,
         BotCommandScopeUnion,
         BotDescription,
+        BotFullInfo,
         BotName,
         BotShortDescription,
         BusinessConnection,
@@ -285,7 +287,6 @@ if TYPE_CHECKING:
         SuggestedPostParameters,
         UniqueGift,
         Update,
-        User,
         UserChatBoosts,
         UserProfileAudios,
         UserProfilePhotos,
@@ -344,7 +345,7 @@ class Bot:
         self.default = default
 
         self.__token = token
-        self._me: User | None = None
+        self._me: BotFullInfo | None = None
 
     async def __aenter__(self) -> Bot:
         return self
@@ -384,7 +385,7 @@ class Bot:
             if auto_close:
                 await self.session.close()
 
-    async def me(self) -> User:
+    async def me(self) -> BotFullInfo:
         """
         Cached alias for getMe method
 
@@ -393,6 +394,15 @@ class Bot:
         if self._me is None:  # pragma: no cover
             self._me = await self.get_me()
         return self._me
+
+    async def usernames(self) -> tuple[str, ...]:
+        """Return the primary username and active aliases from the cached bot profile."""
+        profile = await self.me()
+        names: dict[str, str] = {}
+        for name in (profile.username, *(profile.active_usernames or ())):
+            if name:
+                names.setdefault(name.casefold(), name)
+        return tuple(names.values())
 
     @classmethod
     async def __download_file_binary_io(cls, destination: BinaryIO, seek: bool, stream: AsyncGenerator[bytes]) -> BinaryIO:
@@ -438,10 +448,8 @@ class Bot:
         if destination is None:
             destination = io.BytesIO()
 
-        close_stream = False
         if self.session.api.is_local:
             stream = self.__aiofiles_reader(self.session.api.wrap_local_file.to_local(file_path), chunk_size=chunk_size)
-            close_stream = True
         else:
             url = self.session.api.file_url(self.__token, file_path)
             stream = self.session.stream_content(
@@ -456,9 +464,12 @@ class Bot:
                 await self.__download_file(destination=destination, stream=stream)
                 return None
             return await self.__download_file_binary_io(destination=destination, seek=seek, stream=stream)
+        except httpx.HTTPError as error:
+            # HTTPX status errors include the full file URL in their message.
+            error.args = (str(error).replace(self.token, f"{self.id}:***"),)
+            raise error from None
         finally:
-            if close_stream:
-                await stream.aclose()
+            await stream.aclose()
 
     async def download(
         self,
@@ -505,7 +516,10 @@ class Bot:
         :param method:
         :return:
         """
-        return await self.session(self, method, timeout=request_timeout)
+        result = await self.session(self, method, timeout=request_timeout)
+        if result is True and isinstance(method, (SetMySettings, SetMyName)):
+            self._me = None
+        return result
 
     def __hash__(self) -> int:
         """
@@ -1062,7 +1076,7 @@ class Bot:
 
                 Source: https://core.telegram.org/bots/api#createnewstickerset
                 :param user_id: User identifier of created sticker set owner
-                :param name: Short name of sticker set, to be used in :code:`t.me/addstickers/` URLs (e.g., *animals*). Can contain only English letters, digits and underscores. Must begin with a letter, can't contain consecutive underscores and must end in :code:`"_by_"`. :code:`` is case insensitive. 1-64 characters.
+                :param name: Short name of sticker set, to be used in :code:`t.me/addstickers/` URLs (e.g., *animals*). Can contain only English letters, digits and underscores. Must begin with a letter, can't contain consecutive underscores and must end in :code:`"_by_<bot_username>"`. :code:`<bot_username>` is case insensitive. 1-64 characters.
                 :param title: Sticker set title, 1-64 characters
                 :param stickers: A JSON-serialized list of 1-50 initial stickers to be added to the sticker set
                 :param sticker_type: Type of stickers in the set, pass 'regular', 'mask', or 'custom_emoji'. By default, a regular sticker set is created.
@@ -1813,14 +1827,14 @@ class Bot:
     async def get_me(
         self,
         request_timeout: int | None = None,
-    ) -> User:
+    ) -> BotFullInfo:
         """
-        A simple method for testing your bot's authentication token. Requires no parameters. Returns basic information about the bot in form of a :class:`litegram.types.user.User` object.
+        A simple method for testing your bot's authentication token. Requires no parameters. Returns information about the bot in the form of a :class:`litegram.types.bot_full_info.BotFullInfo` object.
 
         Source: https://core.telegram.org/bots/api#getme
 
         :param request_timeout: Request timeout
-        :return: Returns basic information about the bot in form of a :class:`litegram.types.user.User` object.
+        :return: Returns information about the bot in the form of a :class:`litegram.types.bot_full_info.BotFullInfo` object.
         """
 
         call = GetMe()
@@ -3428,7 +3442,7 @@ class Bot:
                 :param width: Video width
                 :param height: Video height
                 :param thumbnail: Thumbnail of the file sent; can be ignored if thumbnail generation for the file is supported server-side. The thumbnail should be in JPEG format and less than 200 kB in size. A thumbnail's width and height should not exceed 320. Ignored if the file is not uploaded using multipart/form-data. Thumbnails can't be reused and can be only uploaded as a new file, so you can pass 'attach://' if the thumbnail was uploaded using multipart/form-data under . :ref:`More information on Sending Files » <sending-files>`
-                :param cover: Cover for the video in the message. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass 'attach://' to upload a new one using multipart/form-data under  name. :ref:`More information on Sending Files » <sending-files>`
+                :param cover: Cover for the video in the message. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass 'attach://<file_attach_name>' to upload a new one using multipart/form-data under <file_attach_name> name. :ref:`More information on Sending Files » <sending-files>`
                 :param start_timestamp: Start timestamp for the video in the message
                 :param caption: Video caption (may also be used when resending videos by *file_id*), 0-1024 characters after entities parsing
                 :param parse_mode: Mode for parsing entities in the video caption. See `formatting options <https://core.telegram.org/bots/api#formatting-options>`_ for more details.
@@ -4376,6 +4390,68 @@ class Bot:
         call = SetMyDescription(
             description=description,
             language_code=language_code,
+        )
+        return await self(call, request_timeout=request_timeout)
+
+    async def set_my_settings(
+        self,
+        supports_inline_queries: bool | None = None,
+        inline_query_placeholder: str | None = None,
+        needs_inline_query_location: bool | None = None,
+        inline_feedback_share_denominator: int | None = None,
+        can_join_groups: bool | None = None,
+        can_read_all_group_messages: bool | None = None,
+        can_connect_to_business: bool | None = None,
+        can_manage_bots: bool | None = None,
+        supports_guest_queries: bool | None = None,
+        supports_join_request_queries: bool | None = None,
+        has_topics_enabled: bool | None = None,
+        allows_users_to_create_topics: bool | None = None,
+        has_topic_sidebar: bool | None = None,
+        can_communicate_with_bots: bool | None = None,
+        callback_query_mode: str | None = None,
+        request_timeout: int | None = None,
+    ) -> bool:
+        """
+        Use this method to change the settings of the bot. Settings that aren't specified remain unchanged. Returns :code:`True` on success.
+
+        Source: https://core.telegram.org/bots/api#setmysettings
+
+        :param supports_inline_queries: Pass :code:`True` to enable `inline mode <https://core.telegram.org/bots/api#inline-mode>`_ for the bot or :code:`False` to disable it
+        :param inline_query_placeholder: New placeholder for inline queries, which is shown in the input field after the bot's username. Pass an empty string to use the default placeholder.
+        :param needs_inline_query_location: Pass :code:`True` to request the location of the user with every inline query to the bot or :code:`False` to stop requesting it
+        :param inline_feedback_share_denominator: Denominator of the share of `chosen inline results <https://core.telegram.org/bots/api#choseninlineresult>`_ received by the bot; the bot receives 1 out of *inline_feedback_share_denominator* chosen results. Must be one of 1, 10, 100, or 1000. Pass 0 to stop receiving chosen inline results.
+        :param can_join_groups: Pass :code:`True` to allow adding the bot to groups or :code:`False` to disallow it
+        :param can_read_all_group_messages: Pass :code:`True` to disable `privacy mode <https://core.telegram.org/bots/features#privacy-mode>`_ for the bot or :code:`False` to enable it
+        :param can_connect_to_business: Pass :code:`True` to allow connecting the bot to user accounts to manage them or :code:`False` to disallow it
+        :param can_manage_bots: Pass :code:`True` to allow creating other bots that will be controlled by the bot or :code:`False` to disallow it
+        :param supports_guest_queries: Pass :code:`True` to allow guest queries to the bot from chats it isn't a member of or :code:`False` to disallow them
+        :param supports_join_request_queries: Pass :code:`True` to allow assigning the bot to process join request queries or :code:`False` to disallow it
+        :param has_topics_enabled: Pass :code:`True` to enable forum topic mode in private chats with the bot or :code:`False` to disable it
+        :param allows_users_to_create_topics: Pass :code:`True` to allow users to create and delete topics in private chats with the bot or :code:`False` to disallow it
+        :param has_topic_sidebar: Pass :code:`True` to show topics in private chats with the bot in a sidebar or :code:`False` to stop showing them in a sidebar
+        :param can_communicate_with_bots: Pass :code:`True` to allow the bot to communicate with other bots in groups, private chats, and through business accounts or :code:`False` to disallow it
+        :param callback_query_mode: Mode in which the bot receives `callback queries <https://core.telegram.org/bots/api#callbackquery>`_ from buttons in messages sent by the bot. Must be one of 'default' (the field *message* is always used and contains an :class:`litegram.types.inaccessible_message.InaccessibleMessage` if the message is inaccessible to the bot), 'auto' (the field *inline_message_id* is used instead of the field *message* if the message is inaccessible to the bot; the field *message* can still contain an inaccessible message if the message has just been deleted), or 'inline' (the field *inline_message_id* is always used instead of the field *message*).
+        :param request_timeout: Request timeout
+        :return: Use this method to change the settings of the bot. Settings that aren't specified remain unchanged. Returns :code:`True` on success.
+        """
+
+        call = SetMySettings(
+            supports_inline_queries=supports_inline_queries,
+            inline_query_placeholder=inline_query_placeholder,
+            needs_inline_query_location=needs_inline_query_location,
+            inline_feedback_share_denominator=inline_feedback_share_denominator,
+            can_join_groups=can_join_groups,
+            can_read_all_group_messages=can_read_all_group_messages,
+            can_connect_to_business=can_connect_to_business,
+            can_manage_bots=can_manage_bots,
+            supports_guest_queries=supports_guest_queries,
+            supports_join_request_queries=supports_join_request_queries,
+            has_topics_enabled=has_topics_enabled,
+            allows_users_to_create_topics=allows_users_to_create_topics,
+            has_topic_sidebar=has_topic_sidebar,
+            can_communicate_with_bots=can_communicate_with_bots,
+            callback_query_mode=callback_query_mode,
         )
         return await self(call, request_timeout=request_timeout)
 

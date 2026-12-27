@@ -1,0 +1,65 @@
+Migrating to Bot API 10.5
+=========================
+
+Bot profile and settings
+------------------------
+
+Both ``await bot.get_me()`` and the cached ``await bot.me()`` now return
+:class:`~litegram.types.bot_full_info.BotFullInfo`. Change annotations that used
+``User`` and read bot capabilities from this profile. It has no ``last_name``.
+The helpers ``full_name``, ``url``, ``mention_html()`` and ``mention_markdown()`` remain available.
+
+``await bot.usernames()`` lists the primary username and active aliases without
+case-insensitive duplicates. Command filters recognize all these names.
+A successful ``set_my_settings`` or ``set_my_name`` call clears the cached profile.
+
+.. code-block:: python
+
+    from litegram.enums import CallbackQueryMode
+
+    await bot.set_my_settings(
+        has_topics_enabled=True,
+        has_topic_sidebar=True,
+        callback_query_mode=CallbackQueryMode.AUTO,
+    )
+    profile = await bot.me()
+
+With ``AUTO`` or ``INLINE``, a callback from a bot message can carry
+``inline_message_id`` instead of ``message``. Check which is present before editing.
+A write-access service message can now identify the owner who invited the user
+through ``message.write_access_allowed.inviter``.
+
+Expandable quotations
+---------------------
+
+Use ``blocks`` in place of ``text`` for both input and received expandable quotations.
+Wrap plain text in a paragraph.
+
+.. code-block:: python
+
+    from litegram.types import (
+        InputRichBlockExpandableBlockQuotation,
+        InputRichBlockParagraph,
+        InputRichMessage,
+    )
+
+    quote = InputRichBlockExpandableBlockQuotation(
+        blocks=[InputRichBlockParagraph(text="Details")],
+    )
+    await message.reply_rich(InputRichMessage(blocks=[quote]))
+
+Dispatcher changes
+------------------
+
+* Filters registered with ``dp.update.filter(...)`` now run before event routing.
+  A rejected update stops there. Filters in ``and_f`` receive earlier results.
+* A filter returning an unawaited coroutine raises ``TypeError``. Use an async
+  filter and await the check inside it. Move scene entry filters to the handler
+  that enters the scene.
+* ``Dispatcher(fsm_key_on_sender_chat=True)`` separates FSM state by sender chat
+  for messages sent on behalf of a chat. Existing keys remain unchanged by default.
+* Guest messages use separate FSM records by default. The default key builder adds
+  a ``guest`` segment to their keys. Regular chat keys keep their previous format.
+* A raw update that fails model validation reaches error handlers with only its
+  update ID and the exception. Webhooks acknowledge it to avoid repeated delivery.
+* String enums now render their values. For example, ``str(ParseMode.HTML)`` is ``"HTML"``.

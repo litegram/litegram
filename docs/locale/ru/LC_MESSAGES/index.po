@@ -102,10 +102,10 @@ msgstr ""
 
 #: ../../../README.rst:54
 msgid ""
-"Supports `Telegram Bot API 10.4 <https://core.telegram.org/bots/api>`_ "
+"Supports `Telegram Bot API 10.5 <https://core.telegram.org/bots/api>`_ "
 "and gets fast updates to the latest versions of the Bot API"
 msgstr ""
-"Поддерживает `Telegram Bot API 10.4 <https://core.telegram.org/bots/api>`_"
+"Поддерживает `Telegram Bot API 10.5 <https://core.telegram.org/bots/api>`_"
 " и быстро получает обновления к последним версиям API"
 
 #: ../../../README.rst:55

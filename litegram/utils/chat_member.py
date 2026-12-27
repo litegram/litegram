@@ -31,3 +31,10 @@ ADMINS: ChatMemberCollection = (ChatMemberOwner, ChatMemberAdministrator)
 USERS: ChatMemberCollection = (ChatMemberMember, ChatMemberRestricted)
 MEMBERS: ChatMemberCollection = ADMINS + USERS
 NOT_MEMBERS: ChatMemberCollection = (ChatMemberLeft, ChatMemberBanned)
+
+
+def is_chat_member(member: ChatMember) -> bool:
+    """Return whether the user is still in the chat, including restricted members."""
+    if isinstance(member, ChatMemberRestricted):
+        return member.is_member
+    return isinstance(member, MEMBERS)

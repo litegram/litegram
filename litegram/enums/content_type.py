@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class ContentType(str, Enum):
+class ContentType(StrEnum):
     """
     This object represents a type of content in message
     """
@@ -79,3 +79,17 @@ class ContentType(str, Enum):
     VIDEO_CHAT_PARTICIPANTS_INVITED = "video_chat_participants_invited"
     WEB_APP_DATA = "web_app_data"
     USER_SHARED = "user_shared"
+
+    RICH_MESSAGE = "rich_message"
+    WIDGET = "widget"
+    LIVE_PHOTO = "live_photo"
+    CHAT_OWNER_LEFT = "chat_owner_left"
+    CHAT_OWNER_CHANGED = "chat_owner_changed"
+    COMMUNITY_CHAT_ADDED = "community_chat_added"
+    COMMUNITY_CHAT_JOINED = "community_chat_joined"
+    COMMUNITY_CHAT_REMOVED = "community_chat_removed"
+    MANAGED_BOT_CREATED = "managed_bot_created"
+    PAID_MESSAGES_WAIVED = "paid_messages_waived"
+    POLL_OPTION_ADDED = "poll_option_added"
+    POLL_OPTION_DELETED = "poll_option_deleted"
+    TON_WALLET_TRANSFER = "ton_wallet_transfer"

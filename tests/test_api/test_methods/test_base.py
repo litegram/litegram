@@ -6,7 +6,8 @@ from unittest.mock import sentinel
 import pytest
 
 from litegram.methods import GetMe, TelegramMethod
-from litegram.types import TelegramObject, User
+from litegram.test import bot_profile
+from litegram.types import BotFullInfo, TelegramObject
 
 if TYPE_CHECKING:
     from tests.mocked_bot import MockedBot
@@ -42,6 +43,6 @@ class TestTelegramMethodCall:
 
     @pytest.mark.anyio
     async def test_async_emit(self, bot: MockedBot):
-        bot.add_result_for(GetMe, ok=True, result=User(id=42, is_bot=True, first_name="Test"))
+        bot.add_result_for(GetMe, ok=True, result=bot_profile(id=42, first_name="Test"))
         method = GetMe().as_(bot)
-        assert isinstance(await method, User)
+        assert isinstance(await method, BotFullInfo)

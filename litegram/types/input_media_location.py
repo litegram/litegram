@@ -1,7 +1,8 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
+from ..enums import InputMediaType
 from .base import TelegramObject
 
 
@@ -12,7 +13,7 @@ class InputMediaLocation(TelegramObject):
     Source: https://core.telegram.org/bots/api#inputmedialocation
     """
 
-    type: str
+    type: Literal[InputMediaType.LOCATION] = InputMediaType.LOCATION
     """Type of the media, must be *location*"""
     latitude: float
     """Latitude of the location"""
@@ -28,7 +29,7 @@ class InputMediaLocation(TelegramObject):
         def __init__(
             __pydantic__self__,
             *,
-            type: str,
+            type: Literal[InputMediaType.LOCATION] = InputMediaType.LOCATION,
             latitude: float,
             longitude: float,
             horizontal_accuracy: float | None = None,

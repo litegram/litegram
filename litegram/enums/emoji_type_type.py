@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class EmojiTypeType(str, Enum):
+class EmojiTypeType(StrEnum):
     """
     This object represents the type of a emojitype object.
 

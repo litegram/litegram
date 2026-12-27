@@ -1,8 +1,12 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
+from ..enums import InputMediaType
 from .base import TelegramObject
+
+if TYPE_CHECKING:
+    from .input_file_union import InputFileUnion
 
 
 class InputMediaSticker(TelegramObject):
@@ -12,10 +16,10 @@ class InputMediaSticker(TelegramObject):
     Source: https://core.telegram.org/bots/api#inputmediasticker
     """
 
-    type: str
+    type: Literal[InputMediaType.STICKER] = InputMediaType.STICKER
     """Type of the media, must be *sticker*"""
-    media: str
-    """File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a .WEBP sticker from the Internet, or pass 'attach://' to upload a new .WEBP, .TGS, or .WEBM sticker using multipart/form-data under  name. :ref:`More information on Sending Files » <sending-files>`"""
+    media: InputFileUnion
+    """File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a .WEBP sticker from the Internet, or pass 'attach://<file_attach_name>' to upload a new .WEBP, .TGS, or .WEBM sticker using multipart/form-data under <file_attach_name> name. :ref:`More information on Sending Files » <sending-files>`"""
     emoji: str | None = None
     """*Optional*. Emoji associated with the sticker; only for just uploaded stickers"""
 
@@ -23,7 +27,14 @@ class InputMediaSticker(TelegramObject):
         # DO NOT EDIT MANUALLY!!!
         # This section was auto-generated via the litegram api tool
 
-        def __init__(__pydantic__self__, *, type: str, media: str, emoji: str | None = None, **__pydantic_kwargs: Any) -> None:
+        def __init__(
+            __pydantic__self__,
+            *,
+            type: Literal[InputMediaType.STICKER] = InputMediaType.STICKER,
+            media: InputFileUnion,
+            emoji: str | None = None,
+            **__pydantic_kwargs: Any,
+        ) -> None:
             # DO NOT EDIT MANUALLY!!!
             # This method was auto-generated via the litegram api tool
             # Is needed only for type checking and IDE support without any additional plugins

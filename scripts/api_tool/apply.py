@@ -122,6 +122,11 @@ def _render_union(generator: Generator, family, values: dict[str, str]) -> str:
         return RICH_TEXT_UNION_TEMPLATE.format(enum=family.enum_name, imports=imports, tags=tags)
     imports = "\n".join(f"from .{snake(m)} import {m}" for m in members)
     expr = " | ".join(members)
+    if base in {"RichBlock", "InputRichBlock"}:
+        return (
+            "from __future__ import annotations\n\nfrom typing import Annotated\n\nfrom pydantic import Field\n\n"
+            f'{imports}\n\ntype {alias} = Annotated[{expr}, Field(discriminator="type")]\n'
+        )
     return f"from __future__ import annotations\n\nfrom typing import TypeAlias\n\n{imports}\n\ntype {alias} = {expr}\n"
 
 
@@ -131,7 +136,7 @@ from typing import Annotated, Any
 
 from typing_extensions import TypeAliasType
 
-from pydantic import Discriminator, Tag
+from pydantic import Discriminator, FailFast, Tag
 
 from ..enums import {enum}
 {imports}
@@ -151,7 +156,7 @@ RichTextUnion = TypeAliasType(
     "RichTextUnion",
     Annotated[
         Annotated[str, Tag("str")]
-        | Annotated[list["RichTextUnion"], Tag("list")]
+        | Annotated[list["RichTextUnion"], FailFast(), Tag("list")]
 {tags},
         Discriminator(_rich_text_union_tag),
     ],
@@ -329,6 +334,17 @@ def main() -> None:  # noqa: PLR0914 — CLI entry point orchestrates the full p
 
     # Promote the applied schema to the diff baseline for the next update.
     shutil.copyfile(new_path, REPO_ROOT / ".api" / "schema.json")
+    (REPO_ROOT / ".apiversion").write_text(new_schema.version + "\n", encoding="utf-8")
+    meta = REPO_ROOT / "litegram" / "__meta__.py"
+    meta.write_text(
+        re.sub(
+            r'^__api_version__ = ".*"$',
+            f'__api_version__ = "{new_schema.version}"',
+            meta.read_text(encoding="utf-8"),
+            flags=re.MULTILINE,
+        ),
+        encoding="utf-8",
+    )
 
     print(
         f"added types: {len(added_types)}, added methods: {len(added_methods)}, "
@@ -405,8 +421,8 @@ def _regen_extract_enums(generator: Generator, new_schema: Schema, old_schema: S
         desc = (spec.description or "").strip()
         enum_path.write_text(
             "from __future__ import annotations\n\n"
-            "from enum import Enum\n\n\n"
-            f"class {enum_name}(str, Enum):\n"
+            "from enum import StrEnum\n\n\n"
+            f"class {enum_name}(StrEnum):\n"
             f'    """\n'
             f"    {desc}\n"
             f'    """\n\n'
@@ -452,7 +468,7 @@ def _render_bot_block(generator: Generator, obj: ObjectSpec) -> tuple[str, set[s
     doc_lines = [obj.rst_description.strip(), "", f"Source: https://core.telegram.org/bots/api#{obj.anchor}"]
     doc_lines.extend(f":param {f.name}: {f.docstring}" for f in fields)
     doc_lines.extend((":param request_timeout: Request timeout", f":return: {obj.rst_description.strip()}"))
-    doc = "\n        ".join(doc_lines)
+    doc = "\n".join(doc_lines)
     call_args = "\n".join(f"            {f.name}={f.name}," for f in fields)
     block = (
         f"    async def {method_name}(\n"

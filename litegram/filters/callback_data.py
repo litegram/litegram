@@ -93,6 +93,8 @@ class CallbackData(BaseModel):
                 raise ValueError(msg)
             result.append(encoded)
         callback_data = self.__separator__.join(result)
+        if len(self.__separator__) > 1 and callback_data.split(self.__separator__) != result:
+            raise ValueError("Callback data would split at an ambiguous separator boundary")
         if len(callback_data.encode()) > MAX_CALLBACK_LENGTH:
             msg = f"Resulted callback data is too long! len({callback_data!r}.encode()) > {MAX_CALLBACK_LENGTH}"
             raise ValueError(msg)

@@ -8,7 +8,8 @@ import pytest
 
 from litegram.client.session.middlewares.request_logging import RequestLogging
 from litegram.methods import GetMe, SendMessage
-from litegram.types import Chat, Message, User
+from litegram.test import bot_profile
+from litegram.types import Chat, Message
 
 if TYPE_CHECKING:
     from tests.mocked_bot import MockedBot
@@ -20,7 +21,7 @@ class TestRequestLogging:
         caplog.set_level(logging.INFO)
         bot.session.middleware(RequestLogging())
 
-        bot.add_result_for(GetMe, ok=True, result=User(id=42, is_bot=True, first_name="Test"))
+        bot.add_result_for(GetMe, ok=True, result=bot_profile(id=42, first_name="Test"))
         assert await bot.get_me()
         assert "Make request with method='GetMe' by bot id=42" in caplog.text
 
@@ -29,7 +30,7 @@ class TestRequestLogging:
         caplog.set_level(logging.INFO)
         bot.session.middleware(RequestLogging(ignore_methods=[GetMe]))
 
-        bot.add_result_for(GetMe, ok=True, result=User(id=42, is_bot=True, first_name="Test"))
+        bot.add_result_for(GetMe, ok=True, result=bot_profile(id=42, first_name="Test"))
         assert await bot.get_me()
         assert "Make request with method='GetMe' by bot id=42" not in caplog.text
 

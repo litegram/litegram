@@ -1,26 +1,28 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
-from .base import TelegramObject
+from ..enums import InputMediaType
+from .input_media import InputMedia
 
 if TYPE_CHECKING:
+    from .input_file_union import InputFileUnion
     from .message_entity import MessageEntity
 
 
-class InputMediaLivePhoto(TelegramObject):
+class InputMediaLivePhoto(InputMedia):
     """
     Represents a live photo to be sent.
 
     Source: https://core.telegram.org/bots/api#inputmedialivephoto
     """
 
-    type: str
+    type: Literal[InputMediaType.LIVE_PHOTO] = InputMediaType.LIVE_PHOTO
     """Type of the media, must be *live_photo*"""
-    media: str
-    """Video of the live photo to send. Pass a file_id to send a file that exists on the Telegram servers (recommended) or pass 'attach://' to upload a new one using multipart/form-data under  name. :ref:`More information on Sending Files » <sending-files>`. Sending live photos by a URL is currently unsupported."""
-    photo: str
-    """The static photo to send. Pass a file_id to send a file that exists on the Telegram servers (recommended) or pass 'attach://' to upload a new one using multipart/form-data under  name. :ref:`More information on Sending Files » <sending-files>`. Sending live photos by a URL is currently unsupported."""
+    media: InputFileUnion
+    """Video of the live photo to send. Pass a file_id to send a file that exists on the Telegram servers (recommended) or pass 'attach://<file_attach_name>' to upload a new one using multipart/form-data under <file_attach_name> name. :ref:`More information on Sending Files » <sending-files>`. Sending live photos by a URL is currently unsupported."""
+    photo: InputFileUnion
+    """The static photo to send. Pass a file_id to send a file that exists on the Telegram servers (recommended) or pass 'attach://<file_attach_name>' to upload a new one using multipart/form-data under <file_attach_name> name. :ref:`More information on Sending Files » <sending-files>`. Sending live photos by a URL is currently unsupported."""
     caption: str | None = None
     """*Optional*. Caption of the live photo to be sent, 0-1024 characters after entities parsing"""
     parse_mode: str | None = None
@@ -39,9 +41,9 @@ class InputMediaLivePhoto(TelegramObject):
         def __init__(
             __pydantic__self__,
             *,
-            type: str,
-            media: str,
-            photo: str,
+            type: Literal[InputMediaType.LIVE_PHOTO] = InputMediaType.LIVE_PHOTO,
+            media: InputFileUnion,
+            photo: InputFileUnion,
             caption: str | None = None,
             parse_mode: str | None = None,
             caption_entities: list[MessageEntity] | None = None,

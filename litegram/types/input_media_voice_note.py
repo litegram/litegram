@@ -1,10 +1,12 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
+from ..enums import InputMediaType
 from .base import TelegramObject
 
 if TYPE_CHECKING:
+    from .input_file_union import InputFileUnion
     from .message_entity import MessageEntity
 
 
@@ -15,9 +17,9 @@ class InputMediaVoiceNote(TelegramObject):
     Source: https://core.telegram.org/bots/api#inputmediavoicenote
     """
 
-    type: str
+    type: Literal[InputMediaType.VOICE_NOTE] = InputMediaType.VOICE_NOTE
     """Type of the media, must be *voice_note*"""
-    media: str
+    media: InputFileUnion
     """File to send. Pass a file_id to send a file that exists on the Telegram servers (recommended), pass an HTTP URL for Telegram to get a file from the Internet, or pass "attach://" to upload a new one using multipart/form-data under  name. :ref:`More information on Sending Files » <sending-files>`"""
     caption: str | None = None
     """*Optional*. Caption of the voice message to be sent, 0-1024 characters after entities parsing"""
@@ -35,8 +37,8 @@ class InputMediaVoiceNote(TelegramObject):
         def __init__(
             __pydantic__self__,
             *,
-            type: str,
-            media: str,
+            type: Literal[InputMediaType.VOICE_NOTE] = InputMediaType.VOICE_NOTE,
+            media: InputFileUnion,
             caption: str | None = None,
             parse_mode: str | None = None,
             caption_entities: list[MessageEntity] | None = None,

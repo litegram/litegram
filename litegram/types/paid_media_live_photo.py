@@ -1,21 +1,22 @@
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Literal
 
-from .base import TelegramObject
+from ..enums import PaidMediaType
+from .paid_media import PaidMedia
 
 if TYPE_CHECKING:
     from .live_photo import LivePhoto
 
 
-class PaidMediaLivePhoto(TelegramObject):
+class PaidMediaLivePhoto(PaidMedia):
     """
     The paid media is a `live photo <https://core.telegram.org/bots/api#livephoto>`_.
 
     Source: https://core.telegram.org/bots/api#paidmedialivephoto
     """
 
-    type: str
+    type: Literal[PaidMediaType.LIVE_PHOTO] = PaidMediaType.LIVE_PHOTO
     """Type of the paid media, always 'live_photo'"""
     live_photo: LivePhoto
     """The photo"""
@@ -24,7 +25,13 @@ class PaidMediaLivePhoto(TelegramObject):
         # DO NOT EDIT MANUALLY!!!
         # This section was auto-generated via the litegram api tool
 
-        def __init__(__pydantic__self__, *, type: str, live_photo: LivePhoto, **__pydantic_kwargs: Any) -> None:
+        def __init__(
+            __pydantic__self__,
+            *,
+            type: Literal[PaidMediaType.LIVE_PHOTO] = PaidMediaType.LIVE_PHOTO,
+            live_photo: LivePhoto,
+            **__pydantic_kwargs: Any,
+        ) -> None:
             # DO NOT EDIT MANUALLY!!!
             # This method was auto-generated via the litegram api tool
             # Is needed only for type checking and IDE support without any additional plugins

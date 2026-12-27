@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class WidgetQueryTypeType(str, Enum):
+class WidgetQueryTypeType(StrEnum):
     """
     This object represents the type of a widgetquerytype object.
 

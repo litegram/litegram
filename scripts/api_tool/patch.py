@@ -281,8 +281,14 @@ def _merge_imports(src: str, rendered: str, obj: ObjectSpec) -> str:  # noqa: PL
         )
     )
     src_tc = re.search(r"^if TYPE_CHECKING:\n", src, re.MULTILINE)
-    if src_tc is None or not rendered_pairs:
+    if not rendered_pairs:
         return src
+    if src_tc is None:
+        header, sep, body = src.partition("\nclass ")
+        if "TYPE_CHECKING" not in header:
+            header += "from typing import TYPE_CHECKING\n"
+        imports = "".join(f"    from .{module} import {name}\n" for module, name in sorted(rendered_pairs))
+        return f"{header}\nif TYPE_CHECKING:\n{imports}\n{sep}{body}"
     block_start = src_tc.end()
     # find the end of the TYPE_CHECKING block: first non-indented line
     block_end = block_start
@@ -310,7 +316,8 @@ def _merge_imports(src: str, rendered: str, obj: ObjectSpec) -> str:  # noqa: PL
         else:
             i += 1
     if not runs:
-        return src
+        imports = "".join(f"    from .{module} import {name}\n" for module, name in sorted(rendered_pairs))
+        return src[:block_start] + imports + src[block_start:]
     # merge into the longest run
     run_start, run_end = max(runs, key=lambda r: r[1] - r[0])
     present_pairs = set()

@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class InputMediaType(str, Enum):
+class InputMediaType(StrEnum):
     """
     This object represents input media type
 
@@ -15,3 +15,10 @@ class InputMediaType(str, Enum):
     DOCUMENT = "document"
     PHOTO = "photo"
     VIDEO = "video"
+
+    LIVE_PHOTO = "live_photo"
+    LOCATION = "location"
+    VENUE = "venue"
+    STICKER = "sticker"
+    VOICE_NOTE = "voice_note"
+    LINK = "link"

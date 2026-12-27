@@ -32,7 +32,8 @@ from litegram.exceptions import (
     TelegramUnauthorizedError,
 )
 from litegram.methods import DeleteMessage, GetMe, TelegramMethod
-from litegram.types import UNSET_PARSE_MODE, LinkPreviewOptions, User
+from litegram.test import bot_profile
+from litegram.types import UNSET_PARSE_MODE, LinkPreviewOptions
 from litegram.types.base import UNSET_DISABLE_WEB_PAGE_PREVIEW, UNSET_PROTECT_CONTENT
 from tests.mocked_bot import MockedBot
 
@@ -289,7 +290,7 @@ class TestBaseSession:
             finally:
                 flag_after = True
 
-        bot.add_result_for(GetMe, ok=True, result=User(id=42, is_bot=True, first_name="Test"))
+        bot.add_result_for(GetMe, ok=True, result=bot_profile(id=42, first_name="Test"))
         assert await bot.get_me()
         assert flag_before
         assert flag_after
